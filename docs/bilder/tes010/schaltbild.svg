@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" role="img" viewBox="0 0 1600 1190"><title>Schaltbild der kleinen Waage</title><desc>Sieben Leitungen zwischen der Platine der Nano und dem ESP32-C3 SuperMini: Masse, 5 Volt von der USB-Buchse der Waage zum ESP, 5 Volt weiter an Li+, Daten, Takt, Freigabe und Tara. Die Spule L1 ist ausgelötet, der Akku ist ausgebaut, die USB-Buchse des ESP bleibt frei.</desc>
+<rect width="1600" height="1190" fill="#fff"/>
+<rect width="1600" height="110" fill="#111"/><text x="40" y="70" font-size="44" fill="#fff" text-anchor="start" font-weight="700">Schaltbild: kleine Waage, Nano (TES010)</text><rect x="1170" y="26" width="390" height="58" rx="12" fill="#0b7d2e"/><text x="1365" y="65" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">ALLES STROMLOS</text>
+<rect x="40" y="150" width="600" height="1000" rx="20" fill="#24211f"/>
+<text x="340" y="210" font-size="38" fill="#fff" text-anchor="middle" font-weight="700">Platine der Waage</text>
+<rect x="1040" y="150" width="520" height="1000" rx="20" fill="#123a6b"/>
+<text x="1300" y="210" font-size="38" fill="#fff" text-anchor="middle" font-weight="700">ESP32-C3 SuperMini</text>
+<text x="1300" y="250" font-size="24" fill="#cfe0f5" text-anchor="middle" font-weight="500">Anschlüsse nach dem Aufdruck suchen</text>
+<path d="M590 325H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M590 325H1090" fill="none" stroke="#161616" stroke-width="14" stroke-linecap="round"/>
+<rect x="90" y="291" width="500" height="68" rx="12" fill="#161616" stroke="#fff" stroke-width="3"/><text x="340" y="335.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">GND-Fläche</text>
+<rect x="1090" y="291" width="180" height="68" rx="12" fill="#161616" stroke="#fff" stroke-width="3"/><text x="1180" y="335.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="745" y="301" width="190" height="48" rx="24" fill="#fff" stroke="#161616" stroke-width="3"/><text x="840" y="334" font-size="26" fill="#161616" text-anchor="middle" font-weight="700">Masse</text>
+<path d="M590 433H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M590 433H1090" fill="none" stroke="#c2410c" stroke-width="14" stroke-linecap="round"/>
+<rect x="90" y="399" width="500" height="68" rx="12" fill="#c2410c" stroke="#fff" stroke-width="3"/><text x="340" y="443.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">L1: Pad an der USB-Buchse</text>
+<rect x="1090" y="399" width="180" height="68" rx="12" fill="#c2410c" stroke="#fff" stroke-width="3"/><text x="1180" y="443.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">5V</text>
+<rect x="745" y="409" width="190" height="48" rx="24" fill="#fff" stroke="#c2410c" stroke-width="3"/><text x="840" y="442" font-size="26" fill="#c2410c" text-anchor="middle" font-weight="700">5 V rein</text>
+<path d="M590 541H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M590 541H1090" fill="none" stroke="#dc2626" stroke-width="14" stroke-linecap="round"/>
+<rect x="90" y="507" width="500" height="68" rx="12" fill="#dc2626" stroke="#fff" stroke-width="3"/><text x="340" y="551.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">Li+-Fläche</text>
+<rect x="1090" y="507" width="180" height="68" rx="12" fill="#dc2626" stroke="#fff" stroke-width="3"/><text x="1180" y="551.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">5V</text>
+<rect x="745" y="517" width="190" height="48" rx="24" fill="#fff" stroke="#dc2626" stroke-width="3"/><text x="840" y="550" font-size="26" fill="#dc2626" text-anchor="middle" font-weight="700">5 V weiter</text>
+<path d="M590 649H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M590 649H1090" fill="none" stroke="#a16207" stroke-width="14" stroke-linecap="round"/>
+<rect x="90" y="615" width="500" height="68" rx="12" fill="#a16207" stroke="#fff" stroke-width="3"/><text x="340" y="659.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">U4 Bein 6</text>
+<rect x="1090" y="615" width="180" height="68" rx="12" fill="#a16207" stroke="#fff" stroke-width="3"/><text x="1180" y="659.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<rect x="745" y="625" width="190" height="48" rx="24" fill="#fff" stroke="#a16207" stroke-width="3"/><text x="840" y="658" font-size="26" fill="#a16207" text-anchor="middle" font-weight="700">Daten</text>
+<path d="M590 757H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M590 757H1090" fill="none" stroke="#16a34a" stroke-width="14" stroke-linecap="round"/>
+<rect x="90" y="723" width="500" height="68" rx="12" fill="#16a34a" stroke="#fff" stroke-width="3"/><text x="340" y="767.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">U4 Bein 7</text>
+<rect x="1090" y="723" width="180" height="68" rx="12" fill="#16a34a" stroke="#fff" stroke-width="3"/><text x="1180" y="767.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<rect x="745" y="733" width="190" height="48" rx="24" fill="#fff" stroke="#16a34a" stroke-width="3"/><text x="840" y="766" font-size="26" fill="#16a34a" text-anchor="middle" font-weight="700">Takt</text>
+<path d="M590 865H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M590 865H1090" fill="none" stroke="#2563eb" stroke-width="14" stroke-linecap="round"/>
+<rect x="90" y="831" width="500" height="68" rx="12" fill="#2563eb" stroke="#fff" stroke-width="3"/><text x="340" y="875.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">U4 Bein 8</text>
+<rect x="1090" y="831" width="180" height="68" rx="12" fill="#2563eb" stroke="#fff" stroke-width="3"/><text x="1180" y="875.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<rect x="745" y="841" width="190" height="48" rx="24" fill="#fff" stroke="#2563eb" stroke-width="3"/><text x="840" y="874" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="700">Freigabe</text>
+<path d="M590 973H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M590 973H1090" fill="none" stroke="#9333ea" stroke-width="14" stroke-linecap="round"/>
+<rect x="90" y="939" width="500" height="68" rx="12" fill="#9333ea" stroke="#fff" stroke-width="3"/><text x="340" y="983.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">Tara-Taste, rote Litze</text>
+<rect x="1090" y="939" width="180" height="68" rx="12" fill="#9333ea" stroke="#fff" stroke-width="3"/><text x="1180" y="983.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+<rect x="745" y="949" width="190" height="48" rx="24" fill="#fff" stroke="#9333ea" stroke-width="3"/><text x="840" y="982" font-size="26" fill="#9333ea" text-anchor="middle" font-weight="700">Tara</text>
+<text x="1415" y="488" font-size="24" fill="#cfe0f5" text-anchor="middle" font-weight="500">beide Litzen</text>
+<text x="1415" y="518" font-size="24" fill="#cfe0f5" text-anchor="middle" font-weight="500">an denselben Punkt</text>
+<g transform="translate(90 1060)"><rect width="230" height="56" rx="10" fill="#57534e" stroke="#a8a29e" stroke-width="3" stroke-dasharray="10 8"/><text x="115.0" y="38" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">Akku raus</text></g>
+<g transform="translate(360 1060)"><rect width="230" height="56" rx="10" fill="#57534e" stroke="#a8a29e" stroke-width="3" stroke-dasharray="10 8"/><text x="115.0" y="38" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">L1 ausgelötet</text></g>
+<g transform="translate(1130 1060)"><rect width="340" height="56" rx="10" fill="#57534e" stroke="#a8a29e" stroke-width="3" stroke-dasharray="10 8"/><text x="170.0" y="38" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">USB am ESP bleibt frei</text></g>
+</svg>

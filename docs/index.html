@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Timemore-Waage mit WLAN</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Ein kleiner ESP32 liest die Anzeige der Timemore-Waage mit und schickt das Gewicht ins WLAN. Zum Nachbauen.">
+<meta name="description" content="Ein kleiner ESP32 liest die Anzeige der Timemore-Waage mit und funkt das Gewicht ins WLAN oder direkt zur Maschine. Zum Nachbauen, groß und Nano.">
 <style>
 /* Montserrat liegt bei, damit beim Öffnen nichts von fremden Servern geladen wird */
 @font-face{font-family:Montserrat;src:url(bilder/Montserrat-Medium.ttf);font-weight:400 700;font-display:swap}
@@ -75,9 +75,9 @@ footer{background:var(--tief);color:var(--matt);font-size:14px}
   <div class="held">
     <div>
       <h1>Deine Waage kann jetzt WLAN</h1>
-      <p>Ein kleiner ESP32 liest die Anzeige der Timemore-Waage mit und schickt jedes Gewicht ins Heimnetz. Die Rocket R58 stoppt damit beim Zielgewicht von selbst.</p>
+      <p>Ein kleiner ESP32 liest die Anzeige der Timemore-Waage mit und schickt jedes Gewicht weiter: ins Heimnetz oder per Direktfunk zur Maschine. Die Rocket R58 stoppt damit beim Zielgewicht von selbst.</p>
       <div class="wege">
-        <a class="knopf" href="https://github.com/SchwabJ/Timemore-Waage/blob/main/waagen/tes005/LIESMICH.md">Selbst bauen</a>
+        <a class="knopf" href="#anschluss">Selbst bauen</a>
         <a href="demo/index.html">Selbst ausprobieren</a>
         <a href="https://github.com/SchwabJ/Rocket-R58">Zur Rocket R58</a>
         <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/CONTRIBUTING.md">Mitmachen</a>
@@ -102,7 +102,8 @@ footer{background:var(--tief);color:var(--matt);font-size:14px}
     <ul>
       <li><b>Sie schaltet sich selbst.</b> Mit dem Hebel geht sie an, nach dem Kaffee wieder aus.</li>
       <li><b>Tarieren musst du nichts.</b> Die Maschine zieht die Tasse selbst ab.</li>
-      <li><b>Gerade in der Erprobung:</b> Der erste Kaffee endete von selbst, aber noch über dem Ziel.</li>
+      <li><b>Brew Ratio mit zwei Waagen:</b> Eine wiegt das Kaffeemehl, das Ziel in der Tasse folgt. 18,5 g bei 1 : 2 ergeben 37 g.</li>
+      <li><b>Gerade in der Erprobung:</b> Der erste Kaffee lief noch über das Ziel, danach waren es 37,3 g bei Ziel 38 g. Mit zwei Waagen steht der erste echte Bezug noch aus.</li>
     </ul>
   </div>
   <div class="paar"><img class="h" src="bilder/rocket_app.png" alt="App der Rocket R58: Gewicht, Durchfluss und Kurve im laufenden Bezug"><img class="d" src="bilder/rocket_display.png" alt="Großes Display der Rocket R58: Zeit, Gramm und ein Glas mit Ziellinie"></div>
@@ -122,31 +123,46 @@ footer{background:var(--tief);color:var(--matt);font-size:14px}
   <div class="paar"><img class="h" loading="lazy" src="bilder/seite_wlan_verbunden.png" alt="Seite der Waage: WLAN mit Empfang"><img class="h" loading="lazy" src="bilder/seite_software.png" alt="Seite der Waage: Software und Update"></div>
 </div></section>
 
+<section id="nano">
+  <h2>Die kleine Nano funkt direkt</h2>
+  <p class="matt">Ihr Metallgehäuse schwächt das WLAN. Deshalb spricht sie ohne Router direkt mit der Maschine, das WLAN bleibt für Einrichtung und Updates.</p>
+  <div class="punkte">
+    <div><h3>Neun Werte je Sekunde</h3><p>Doppelt so viele wie die große Waage, die Daten kommen direkt von der Anzeige.</p></div>
+    <div><h3>In 1,4 Sekunden bereit</h3><p>So lange dauert es vom Einschalten bis zum ersten Gewicht.</p></div>
+    <div><h3>Strom aus ihrer eigenen Buchse</h3><p>Der ESP sitzt im Fach des Akkus. Der Akku kommt raus und bleibt draußen.</p></div>
+  </div>
+</section>
+
 <section class="hell" id="anschluss">
-  <h2>Fünf Litzen, mehr nicht</h2>
-  <p>Ein ESP32-C3 SuperMini hört an der Anzeige mit und drückt elektrisch die rechte Taste. Timemores Software bleibt unverändert.</p>
+  <h2>Die große: fünf Litzen, mehr nicht</h2>
+  <p>Ein ESP32-C3 SuperMini hört an der Anzeige mit und drückt elektrisch die Taste. Timemores Software bleibt unverändert.</p>
   <div class="bildtafel"><img loading="lazy" src="bilder/tes005/schaltbild.svg" alt="Schaltbild: fünf Leitungen zwischen Waage und ESP32-C3 SuperMini"></div>
-  <p style="margin-top:22px"><a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/waagen/tes005/LIESMICH.md">Anleitung mit Lötpunkten und Prüfung</a></p>
+  <p style="margin-top:22px"><a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/waagen/tes005/LIESMICH.md">Anleitung für die große Waage, mit Lötpunkten und Prüfung</a></p>
+  <h2 style="margin-top:64px">Die Nano: sieben Litzen</h2>
+  <p>Die Nano (TES010) bekommt eine Datenleitung dazu und den Strom aus ihrer eigenen USB-Buchse.</p>
+  <div class="bildtafel"><img loading="lazy" src="bilder/tes010/schaltbild.svg" alt="Schaltbild: sieben Leitungen zwischen der Nano und dem ESP32-C3 SuperMini"></div>
+  <p style="margin-top:22px"><a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/waagen/nano/LIESMICH.md">Anleitung für die Nano, mit Lötpunkten und Prüfung</a></p>
 </section>
 
 <section>
-  <h2>So liest sie mit</h2>
-  <p class="matt">Die Datenleitung der Anzeige brauchen wir nicht. Der Takt allein verrät jede Ziffer.</p>
+  <h2>So liest die große mit</h2>
+  <p class="matt">Ihre Datenleitung brauchen wir nicht. Der Takt allein verrät jede Ziffer.</p>
   <img loading="lazy" style="margin-top:26px;width:100%" src="bilder/tes005/takt.svg" alt="Bits aus der Länge der Takt-Pause: 0 dauert 2,2 bis 2,6 Mikrosekunden, 1 dauert 2,9 bis 3,1">
 </section>
 
 <section style="background:var(--braun)">
   <h2>Wo das Projekt steht</h2>
   <div class="stand">
-    <div><h3>Läuft auf der Waage</h3><ul><li>Fassung 1.11 auf der großen Waage, Black Mirror Basic (TES005)</li><li>Gewicht über WLAN, etwa viermal je Sekunde</li><li>Einrichten, Bedienen und Updates im Browser</li></ul></div>
-    <div><h3>In der Erprobung</h3><ul><li>Stopp nach Gewicht an der Rocket R58</li><li>Bluetooth: eingebaut, noch mit keiner Gegenstelle erprobt</li></ul></div>
-    <div><h3>Folgt</h3><ul><li>Die kleine Waage, Black Mirror Nano (TES010)</li></ul></div>
+    <div><h3>Läuft</h3><ul><li>Große Waage, Black Mirror Basic (TES005): Fassung 1.11, Gewicht über WLAN</li><li>Kleine Waage, Black Mirror Nano (TES010): Fassung 1.18n3, Gewicht über Direktfunk und WLAN</li><li>Einrichten, Bedienen und Updates im Browser</li></ul></div>
+    <div><h3>In der Erprobung</h3><ul><li>Stopp nach Gewicht an der Rocket R58</li><li>Beide Waagen zugleich: knapp 3 Minuten ohne Lücke, bisher nur unbelastet</li><li>Direktfunk: der Dauertest steht noch aus</li><li>Bluetooth: eingebaut, noch mit keiner Gegenstelle erprobt</li></ul></div>
+    <div><h3>Offen</h3><ul><li>Nano: Werte ab 100 g, Überlast, Selbstabschaltung</li><li>Kalibrieren an der Waage selbst</li><li>Betrieb mit Akku</li></ul></div>
   </div>
 </section>
 
 <section class="warn">
   <h2>Bevor du anfängst</h2>
-  <p><b>Nutzung auf eigene Gefahr. Mit Hilfe von KI erstellt.</b> Privates Bastelprojekt ohne jede Gewährleistung, erprobt an genau einer Waage. Bitte lies vorher den <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/HAFTUNG.md">Haftungsausschluss</a>.</p>
+  <p><b>Nutzung auf eigene Gefahr. Mit Hilfe von KI erstellt.</b> Privates Bastelprojekt ohne jede Gewährleistung, erprobt an je einer Waage. Bitte lies vorher den <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/HAFTUNG.md">Haftungsausschluss</a>.</p>
+  <p><b>Nano: Der Akku muss für immer raus.</b> Nach dem Umbau liegen an seinem Anschluss rund 5 V, das verträgt er nicht. Er kann brennen.</p>
   <p>Die Seite der Waage hat kein Kennwort. Jeder in deinem WLAN kann sie bedienen, gib sie nie ins Internet frei.</p>
 </section>
 

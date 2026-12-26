@@ -2,7 +2,7 @@
 
 ![Timemore-Waage, jetzt mit WLAN](docs/bilder/banner.png)
 
-Bis jetzt läuft das auf **einer** Waage. Mit deiner sind es zwei.
+Bis jetzt läuft das auf **zwei** Waagen, einer großen und einer Nano. Mit deiner sind es drei.
 
 ## Womit du anfangen kannst
 
@@ -10,7 +10,7 @@ Bis jetzt läuft das auf **einer** Waage. Mit deiner sind es zwei.
 |---|---|
 | ⚖️ **eine Timemore-Waage** | Schreib die Modellnummer vom Etikett dazu und mach ein Foto der Platine, wenn sie ohnehin offen ist |
 | ⏱️ **zehn Minuten** | [Öffne die Demo](https://schwabj.github.io/Timemore-Waage/demo/) und schreib, was dich stört oder fehlt |
-| 🔧 **einen Lötkolben** | [Bau sie nach](waagen/tes005/LIESMICH.md) und erzähl, wo die Anleitung hakt |
+| 🔧 **einen Lötkolben** | Bau die [große](waagen/tes005/LIESMICH.md) oder die [Nano](waagen/nano/LIESMICH.md) nach und erzähl, wo die Anleitung hakt |
 | 💻 **Lust auf Code** | C++ für den ESP32, JavaScript für die Seite |
 | 📱 **eine App für Waagen** | Probier Bluetooth aus, das hat noch niemand getan |
 
@@ -20,6 +20,8 @@ Bis jetzt läuft das auf **einer** Waage. Mit deiner sind es zwei.
 - Wo liegt der ESP am besten?
 - Wie kalibriert man die Waage selbst?
 - Betrieb mit Akku statt am USB
+- Nano: Stimmen die Werte ab 100 g, was zeigt sie bei Überlast, und wann schaltet sie sich selbst ab?
+- Nano: Welcher Chip steckt in anderen Baujahren?
 
 ## Ohne Waage loslegen
 
@@ -28,7 +30,7 @@ Bis jetzt läuft das auf **einer** Waage. Mit deiner sind es zwei.
 Vor einem Pull Request:
 
 ```bash
-werkzeuge/bauen.sh && python3 werkzeuge/links_pruefen.py
+werkzeuge/bauen.sh && werkzeuge/bauen.sh nano && python3 werkzeuge/links_pruefen.py
 ```
 
 ## Damit es gut bleibt

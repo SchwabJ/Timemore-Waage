@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" role="img" viewBox="0 0 1845 1790"><title>Lötpunkte auf der Platine der kleinen Waage</title><desc>Blick auf die Bauteile, die USB-Buchse liegt links, der Chip U4 unten. L1 sitzt neben der USB-Buchse, die Fläche Li+ oben, die Fläche GND rechts in der Mitte. An U4 zählt man links von oben ab dem Punkt: Bein 6 Daten, Bein 7 Takt, Bein 8 Freigabe.</desc>
+<rect width="1845" height="1790" fill="#fff"/>
+<rect width="1845" height="110" fill="#111"/><text x="40" y="70" font-size="44" fill="#fff" text-anchor="start" font-weight="700">Lötpunkte: Blick auf die Bauteile, USB links</text><rect x="1415" y="26" width="390" height="58" rx="12" fill="#0b7d2e"/><text x="1610" y="65" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">ALLES STROMLOS</text>
+<g transform="translate(60 150)">
+<path d="M20 0H790a14 14 0 0 1 14 14V1546a14 14 0 0 1-14 14H330L120 1390H20a14 14 0 0 1-14-14V14A14 14 0 0 1 20 0Z" fill="#24211f"/>
+<circle cx="130" cy="50" r="32" fill="#b9b4a8" stroke="#6f6a60" stroke-width="3"/><path d="M116 50h28M130 36v28" stroke="#6f6a60" stroke-width="5"/>
+<circle cx="703" cy="765" r="32" fill="#b9b4a8" stroke="#6f6a60" stroke-width="3"/><path d="M689 765h28M703 751v28" stroke="#6f6a60" stroke-width="5"/>
+<circle cx="62" cy="1310" r="32" fill="#b9b4a8" stroke="#6f6a60" stroke-width="3"/><path d="M48 1310h28M62 1296v28" stroke="#6f6a60" stroke-width="5"/>
+<rect x="-20" y="165" width="140" height="205" rx="10" fill="#c9c4b8" stroke="#6f6a60" stroke-width="3"/>
+<text x="50" y="277" font-size="34" fill="#24211f" text-anchor="middle" font-weight="700">USB</text>
+<rect x="690" y="20" width="115" height="125" rx="8" fill="#e7e2d8"/>
+<text x="747" y="76" font-size="28" fill="#24211f" text-anchor="middle" font-weight="700">Akku</text>
+<text x="747" y="108" font-size="28" fill="#24211f" text-anchor="middle" font-weight="700">raus</text>
+<rect x="690" y="240" width="78" height="52" rx="6" fill="#b9b4a8"/><rect x="690" y="322" width="78" height="52" rx="6" fill="#b9b4a8"/><rect x="690" y="404" width="78" height="52" rx="6" fill="#b9b4a8"/><rect x="690" y="486" width="78" height="52" rx="6" fill="#b9b4a8"/>
+<text x="729" y="574" font-size="22" fill="#e7e2d8" text-anchor="middle" font-weight="500">Wägezelle</text>
+<rect x="350" y="780" width="140" height="145" rx="4" fill="#4a4643"/>
+<text x="420" y="862" font-size="28" fill="#e7e2d8" text-anchor="middle" font-weight="600">IC4</text>
+<rect x="238" y="350" width="92" height="72" fill="#4a4643"/>
+<text x="284" y="395" font-size="26" fill="#e7e2d8" text-anchor="middle" font-weight="600">U1</text>
+<rect x="485" y="490" width="96" height="70" fill="#4a4643"/>
+<text x="533" y="534" font-size="26" fill="#e7e2d8" text-anchor="middle" font-weight="600">IC5</text>
+<rect x="184" y="210" width="28" height="36" fill="#c2410c" stroke="#fff" stroke-width="3"/><rect x="228" y="210" width="28" height="36" fill="#8d877b"/>
+<rect x="546" y="164" width="80" height="78" fill="#dc2626" stroke="#fff" stroke-width="4"/>
+<rect x="674" y="842" width="90" height="90" fill="#161616" stroke="#fff" stroke-width="4"/>
+<rect x="540" y="1032" width="150" height="478" rx="4" fill="#5b5754"/><circle cx="565" cy="1064" r="11" fill="#24211f"/>
+<text x="615" y="1280" font-size="36" fill="#fff" text-anchor="middle" font-weight="700">U4</text>
+<path d="M484 1050.0h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1050.0h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1079.6h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1079.6h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1109.2h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1109.2h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1138.8h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1138.8h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1168.4h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1168.4h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1198.0h52" stroke="#a16207" stroke-width="15"/><path d="M694 1198.0h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1227.6h52" stroke="#16a34a" stroke-width="15"/><path d="M694 1227.6h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1257.2h52" stroke="#2563eb" stroke-width="15"/><path d="M694 1257.2h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1286.8h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1286.8h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1316.4h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1316.4h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1346.0h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1346.0h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1375.6h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1375.6h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1405.2h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1405.2h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1434.8h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1434.8h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1464.4h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1464.4h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M484 1494.0h52" stroke="#c9c4b8" stroke-width="15"/><path d="M694 1494.0h52" stroke="#c9c4b8" stroke-width="15"/>
+<path d="M198 210V-22H860V60H900" fill="none" stroke="#fff" stroke-width="13"/><path d="M198 210V-22H860V60H900" fill="none" stroke="#c2410c" stroke-width="7"/><rect x="900" y="26" width="800" height="68" rx="12" fill="#c2410c" stroke="#fff" stroke-width="3"/><text x="1300.0" y="70" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">L1 auslöten, Pad an der USB-Buchse: ESP 5V</text>
+<path d="M626 203H900" fill="none" stroke="#fff" stroke-width="13"/><path d="M626 203H900" fill="none" stroke="#dc2626" stroke-width="7"/><rect x="900" y="169" width="800" height="68" rx="12" fill="#dc2626" stroke="#fff" stroke-width="3"/><text x="1300.0" y="213" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">Li+-Fläche: auch an ESP 5V</text>
+<path d="M764 887H900" fill="none" stroke="#fff" stroke-width="13"/><path d="M764 887H900" fill="none" stroke="#161616" stroke-width="7"/><rect x="900" y="853" width="800" height="68" rx="12" fill="#161616" stroke="#fff" stroke-width="3"/><text x="1300.0" y="897" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">GND-Fläche: ESP G</text>
+</g>
+<rect x="960" y="1130" width="800" height="600" rx="18" fill="#f3efe6" stroke="#111" stroke-width="4"/>
+<text x="1360" y="1180" font-size="30" fill="#111" text-anchor="middle" font-weight="700">U4 vergrößert: links von oben zählen</text>
+<rect x="1330" y="1210" width="390" height="490" fill="#5b5754"/><circle cx="1375" cy="1250" r="20" fill="#24211f"/>
+<text x="1408" y="1259" font-size="26" fill="#fff" text-anchor="start" font-weight="700">Punkt = Bein 1</text>
+<text x="1525" y="1480" font-size="56" fill="#fff" text-anchor="middle" font-weight="700">U4</text>
+<path d="M1240 1238h90" stroke="#8d877b" stroke-width="30"/><text x="1222" y="1248" font-size="30" fill="#8d877b" text-anchor="end" font-weight="700">1</text>
+<path d="M1240 1299h90" stroke="#8d877b" stroke-width="30"/><text x="1222" y="1309" font-size="30" fill="#8d877b" text-anchor="end" font-weight="700">2</text>
+<path d="M1240 1360h90" stroke="#8d877b" stroke-width="30"/><text x="1222" y="1370" font-size="30" fill="#8d877b" text-anchor="end" font-weight="700">3</text>
+<path d="M1240 1421h90" stroke="#8d877b" stroke-width="30"/><text x="1222" y="1431" font-size="30" fill="#8d877b" text-anchor="end" font-weight="700">4</text>
+<path d="M1240 1482h90" stroke="#8d877b" stroke-width="30"/><text x="1222" y="1492" font-size="30" fill="#8d877b" text-anchor="end" font-weight="700">5</text>
+<path d="M1240 1543h90" stroke="#a16207" stroke-width="30"/><text x="1222" y="1553" font-size="30" fill="#a16207" text-anchor="end" font-weight="700">6</text>
+<rect x="980" y="1517" width="212" height="52" rx="10" fill="#a16207"/><text x="1086" y="1552" font-size="24" fill="#fff" text-anchor="middle" font-weight="700">Daten: ESP 4</text>
+<path d="M1240 1604h90" stroke="#16a34a" stroke-width="30"/><text x="1222" y="1614" font-size="30" fill="#16a34a" text-anchor="end" font-weight="700">7</text>
+<rect x="980" y="1578" width="212" height="52" rx="10" fill="#16a34a"/><text x="1086" y="1613" font-size="24" fill="#fff" text-anchor="middle" font-weight="700">Takt: ESP 3</text>
+<path d="M1240 1665h90" stroke="#2563eb" stroke-width="30"/><text x="1222" y="1675" font-size="30" fill="#2563eb" text-anchor="end" font-weight="700">8</text>
+<rect x="980" y="1639" width="212" height="52" rx="10" fill="#2563eb"/><text x="1086" y="1674" font-size="24" fill="#fff" text-anchor="middle" font-weight="700">Freigabe: ESP 2</text>
+</svg>
