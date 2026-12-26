@@ -61,7 +61,7 @@ Danach USB wieder ab.
 
 ![Lötpunkte](../../docs/bilder/tes010/loetpunkte.svg)
 
-**Die Tara-Litze findest du mit dem Multimeter,** nicht nach der Farbe: Waage an, Schwarz auf GND. Die richtige Leitung hat 3,3 V und fällt auf 0 V, solange du Tara berührst. An der erprobten Waage ist es die rote der Tara-Tastenplatine. Sie bleibt angeschlossen, deine Litze kommt dazu.
+**Die Tara-Litze findest du mit dem Multimeter,** nicht nach der Farbe: Waage an, Schwarz auf GND. Die richtige Leitung hat 3,3 V und fällt auf 0 V, solange du Tara berührst. An der erprobten Waage ist es die rote Litze der kleinen Tastenplatine auf der rechten Seite. Sie bleibt angeschlossen, deine Litze kommt dazu.
 
 **Stolperstellen:**
 
