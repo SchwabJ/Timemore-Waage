@@ -138,4 +138,4 @@ Erprobt an **je einer Waage**. Die Zeiten zum Lesen der Anzeige stammen aus Mess
 
 ---
 
-<p align="center"><sub>Privates Projekt ohne Verbindung zu Timemore, Rocket Espresso, Decent Espresso oder Beanconqueror. Die Namen beschreiben nur die Geräte. Die Waage ist gezeichnet, die Bilder ihrer Seite stammen aus der Demo, die Werte darin sind Beispiele.</sub></p>
+<p align="center"><sub>Privates Projekt ohne Verbindung zu Timemore, Rocket Espresso, Decent Espresso oder Beanconqueror. Die Namen beschreiben nur die Geräte. Die Waage auf dieser Seite ist gezeichnet, die Bilder ihrer Seite stammen aus der Demo, die Werte darin sind Beispiele.</sub></p>

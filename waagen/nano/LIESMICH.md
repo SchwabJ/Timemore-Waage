@@ -63,6 +63,10 @@ Danach USB wieder ab.
 
 **Die Tara-Litze findest du mit dem Multimeter,** nicht nach der Farbe: Waage an, Schwarz auf GND. Die richtige Leitung hat 3,3 V und fällt auf 0 V, solange du Tara berührst. So liegt sie an der erprobten Waage: offenes Gehäuse, Anzeige oben, USB-Buchse rechts. Die Tara-Taste ist die kleine Platine **rechts** neben der Anzeige. Ihre Litzen enden oben rechts auf der Hauptplatine auf drei Lötpunkten untereinander: gelb, **rot**, schwarz. Deine Litze kommt auf den mittleren Punkt zur roten dazu, die rote bleibt angeschlossen.
 
+![Die umgebaute Nano von innen: links unten der ESP, rechts die Hauptplatine der Waage](../../docs/bilder/tes010/innen.jpg)
+
+*So sieht die erprobte Waage fertig verdrahtet aus. Die grüne Litze ganz links ist die Tara-Litze: vom ESP (5) oben herum zum mittleren Lötpunkt. Richte dich nach Aufdruck und Tabelle, nicht nach den Farben der Litzen: Orange und Grün kommen mehrfach vor.*
+
 **Stolperstellen:**
 
 - **5 und 5V liegen am ESP gegenüber.** Die Tara-Litze an 5V zerstört womöglich die Taste.
