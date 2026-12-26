@@ -85,7 +85,7 @@ Gründe: 0 keiner, 1 Lesefehler, 2 Überlast, 3 aus, 4 beschäftigt, 5 unbekannt
 - **Nie doppelt drücken:** Kommt derselbe Befehl noch einmal, wiederholt die Waage nur ihre Antwort.
 - **Kanal:** Es gilt der aus dem Fund, nicht der, auf dem die Antwort ankam. Verbunden sucht die Waage alle 10 s auf dem laufenden Kanal, nach 10 unbestätigten Gewichten in Folge überall.
 - **Verlorene Gewichte** sendet sie sofort noch einmal, bis das nächste da ist.
-- **Kopplung:** Die Waage bindet sich an die erste Maschine, die „gekoppelt“ meldet, und hört danach nur auf sie. **Es gibt keine Verschlüsselung,** und eine Funkadresse lässt sich fälschen.
+- **Kopplung:** Die Waage bindet sich an die erste Maschine, die „gekoppelt“ meldet, und hört danach nur auf sie. Eine ungekoppelte Waage nimmt jede an, die in Funkweite antwortet. **Es gibt keine Verschlüsselung,** und eine Funkadresse lässt sich fälschen.
 
 ## Einstellungen: HTTP
 
@@ -96,7 +96,7 @@ Gründe: 0 keiner, 1 Lesefehler, 2 Überlast, 3 aus, 4 beschäftigt, 5 unbekannt
 | `POST /wlan` | Netzname, Zeilenumbruch, Kennwort |
 | `POST /suchen` | nach Netzen suchen |
 | `POST /vergessen` | WLAN-Daten löschen, startet neu |
-| `POST /update` | die `.bin` als Rumpf, nur in den ersten 10 Minuten |
+| `POST /update` | die `.bin` als Rumpf, nur in den ersten 10 Minuten nach einem Start, auch nach dem durch `/name`. Eine Signatur wird nicht geprüft |
 
 **Zugang:** ohne Kennwort, für alle im selben Netz. Fremde Webseiten im Browser weist die Waage ab (Prüfung von `Origin` und `Host`).
 

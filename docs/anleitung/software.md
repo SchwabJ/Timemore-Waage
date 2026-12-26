@@ -66,7 +66,7 @@ arduino-cli upload --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=min_
 ## Updates über WLAN
 
 1. Neue Fassung bauen.
-2. Netzstecker der Waage kurz ziehen. **Ein Update geht nur in den ersten 10 Minuten nach dem Einstecken.** So kann es nur, wer an der Waage steht.
+2. Netzstecker der Waage kurz ziehen. **Ein Update geht nur in den ersten 10 Minuten nach einem Start.** Das ist kein echter Schutz: Auch ein neuer Name startet die Waage neu, und das kann jeder in deinem WLAN.
 3. Seite der Waage öffnen: **Software › Datei wählen**, dann die Datei aus `build/` und **Aufspielen**.
 
 Auf den erprobten Waagen dauerte das 9 bis 19 Sekunden. Bricht die Übertragung ab, bleibt die alte Fassung.

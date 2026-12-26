@@ -12,7 +12,8 @@
 
 - **Nur 2,4 GHz.** Reine 5-GHz-Netze sieht der ESP32-C3 nicht.
 - **WLAN weg?** Nach 3 Minuten öffnet die Waage wieder ihr eigenes Netz. Sie versucht es daneben weiter mit deinem.
-- **Das Kennwort `kaffeewaage` ist öffentlich,** es steht im Quelltext. Wer in Funkweite ist, kann dann auf die Seite. Willst du ein eigenes, ändere es vor dem Bauen in `waage_wlan.ino` in der Funktion `einrichtungAn`, mindestens 8 Zeichen.
+- **Das Kennwort `kaffeewaage` ist öffentlich,** es steht im Quelltext. Wer in Funkweite ist, kann dann auf die Seite. Willst du ein eigenes, ändere es vor dem Bauen in `waage_wlan.ino` oder `waage_nano.ino` in der Funktion `einrichtungAn`, mindestens 8 Zeichen.
+- **Dein WLAN-Kennwort geht dabei unverschlüsselt über dieses Netz.** Richte die Waage nur ein, wo du deiner Umgebung traust.
 
 ## Die Seite
 

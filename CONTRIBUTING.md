@@ -20,6 +20,7 @@ Bis jetzt läuft das auf **zwei** Waagen, einer großen und einer Nano. Mit dein
 - Wo liegt der ESP am besten?
 - Wie kalibriert man die Waage selbst?
 - Betrieb mit Akku statt am USB
+- Zugang absichern: Kennwort für die Seite, Update nur nach echtem Einstecken und mit Signatur, Direktfunk verschlüsselt
 - Nano: Stimmen die Werte ab 100 g, was zeigt sie bei Überlast, und wann schaltet sie sich selbst ab?
 - Nano: Welcher Chip steckt in anderen Baujahren?
 
