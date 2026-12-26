@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Timemore-Waage mit WLAN</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ein kleiner ESP32 liest die Anzeige der Timemore-Waage mit und schickt das Gewicht ins WLAN. Zum Nachbauen.">
+<style>
+/* Montserrat liegt bei, damit beim Öffnen nichts von fremden Servern geladen wird */
+@font-face{font-family:Montserrat;src:url(bilder/Montserrat-Medium.ttf);font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--bg:#160b07;--tief:#0f0704;--braun:#2a160c;--creme:#f8ecd6;--matt:#cbb8a0;--crema:#f0a650;--linie:#4a2f1f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--creme);font:400 16px/1.6 Montserrat,"Avenir Next",system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(44px,6vw,92px) max(5vw,18px)}
+section>*,header>*,footer>*{max-width:1200px;margin-inline:auto}
+h1,h2,h3{line-height:1.08;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,60px)}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:14px}
+h3{font-size:19px;line-height:1.25;margin-bottom:6px}
+p{margin:0 0 12px;max-width:66ch}
+.matt{color:var(--matt)}
+a{color:var(--crema);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--crema);outline-offset:4px;border-radius:4px}
+img{display:block;max-width:100%;height:auto}
+header{padding-top:clamp(36px,5vw,72px);background:radial-gradient(90% 80% at 78% 60%,#5a2c10 0,#2a160c 45%,var(--bg) 100%)}
+.held{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center}
+.held p{font-size:18px;margin-top:20px}
+.geraete{display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,2vw,26px)}
+.geraete img{border-radius:18px;box-shadow:0 26px 50px #0009}
+.geraete .g1{width:44%}.geraete .g2{width:50%;border-radius:12px}
+.wege{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:26px}
+.wege a{padding-block:10px;font-weight:600}
+.knopf{background:var(--crema);color:#1d0e06;text-decoration:none;border-radius:99px;padding-inline:24px}
+.hell{background:var(--creme);color:#26140a}
+.hell .matt{color:#6d5340}.hell a{color:#8a4308}
+.reihe{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:20px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:14px;margin-top:28px}
+.reihe figure{margin:0;scroll-snap-align:start}
+.reihe img{width:100%;border-radius:14px}
+figcaption{color:var(--matt);font-size:14px;margin-top:10px}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.zwei img{border-radius:14px;width:100%}
+.punkte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:30px 40px;margin-top:30px}
+.punkte p{margin:0;color:var(--matt);font-size:15px}
+.hell .punkte p{color:#6d5340}
+.neu{padding-block:clamp(48px,7vw,110px)}
+.neu>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.neu h2{font-size:clamp(34px,4.8vw,60px);margin-bottom:20px}
+.neu h2 b{display:block;color:var(--crema);font-weight:600}
+.neu p{font-size:18px}
+.neu ul{margin:22px 0 0;padding:0;list-style:none;border-top:1px solid var(--linie)}
+.neu li{padding:14px 0;border-bottom:1px solid var(--linie);color:var(--matt)}
+.neu li b{color:var(--creme);font-weight:600}
+.paar{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px)}
+.paar img{box-shadow:0 30px 60px #000a;border:1px solid #6b4a36;border-radius:clamp(14px,2vw,24px)}
+.paar .h{width:45%}.paar .d{width:49%}
+.neu.um .paar{order:-1}
+.neu.a{background:radial-gradient(80% 90% at 74% 50%,#4a240d 0,#241208 55%,var(--bg) 100%)}
+.neu.b{background:radial-gradient(80% 90% at 26% 50%,#3a1d0c 0,#1c0e07 60%,var(--tief) 100%)}
+.stand{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:28px;border-top:1px solid var(--linie)}
+.stand>div{padding:22px 24px 8px 0}
+.stand ul{padding-left:18px;margin:10px 0 0;color:var(--matt)}
+.stand li{margin-bottom:8px}
+.warn{background:#7c2412}
+.warn p{color:#ffe3d3}
+footer{background:var(--tief);color:var(--matt);font-size:14px}
+@media(max-width:760px){.held,.zwei,.neu>div{grid-template-columns:minmax(0,1fr)}.neu.um .paar{order:0}.reihe{grid-auto-columns:64%}
+.bildtafel{background:#fff;border-radius:18px;padding:clamp(8px,1.5vw,20px);margin-top:28px}
+.bildtafel img{width:100%}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="held">
+    <div>
+      <h1>Deine Waage kann jetzt WLAN</h1>
+      <p>Ein kleiner ESP32 liest die Anzeige der Timemore-Waage mit und schickt jedes Gewicht ins Heimnetz. Die Rocket R58 stoppt damit beim Zielgewicht von selbst.</p>
+      <div class="wege">
+        <a class="knopf" href="https://github.com/SchwabJ/Timemore-Waage/blob/main/waagen/tes005/LIESMICH.md">Selbst bauen</a>
+        <a href="demo/index.html">Selbst ausprobieren</a>
+        <a href="https://github.com/SchwabJ/Rocket-R58">Zur Rocket R58</a>
+        <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/CONTRIBUTING.md">Mitmachen</a>
+      </div>
+    </div>
+    <div class="geraete">
+      <img class="g1" src="bilder/seite_wiegen.png" alt="Seite der Waage: 32,4 Gramm und die Kurve eines Bezugs">
+      <img class="g1" src="bilder/seite_wlan.png" alt="Seite der Waage: WLAN auswählen">
+    </div>
+  </div>
+</header>
+
+<section style="background:var(--braun)" id="geschichte">
+  <h2>Fast wäre sie im Müll gelandet</h2>
+  <p style="font-size:18px">Ich hätte die Waage beinahe weggeworfen. Dann sah ich den ESP32, und zack, war sie wieder wichtig: Meine Espressomaschine brauchte eine Waage mit Funk, und ich musste keine neue kaufen.</p>
+</section>
+
+<section class="neu a" id="rocket"><div>
+  <div>
+    <h2>Hebel hoch. <b>Brew by Weight.</b></h2>
+    <p>Mit der <a href="https://github.com/SchwabJ/Rocket-R58">eigenen Software für die Rocket R58</a> stoppt die Pumpe bei deinem Zielgewicht.</p>
+    <ul>
+      <li><b>Sie schaltet sich selbst.</b> Mit dem Hebel geht sie an, nach dem Kaffee wieder aus.</li>
+      <li><b>Tarieren musst du nichts.</b> Die Maschine zieht die Tasse selbst ab.</li>
+      <li><b>Gerade in der Erprobung:</b> Der erste Kaffee endete von selbst, aber noch über dem Ziel.</li>
+    </ul>
+  </div>
+  <div class="paar"><img class="h" src="bilder/rocket_app.png" alt="App der Rocket R58: Gewicht, Durchfluss und Kurve im laufenden Bezug"><img class="d" src="bilder/rocket_display.png" alt="Großes Display der Rocket R58: Zeit, Gramm und ein Glas mit Ziellinie"></div>
+</div></section>
+
+<section class="neu b um"><div>
+  <div>
+    <h2>Keine App. <b>Nur eine Seite.</b></h2>
+    <p>Die Waage liefert ihre Seite selbst aus. Jedes Gerät im eigenen WLAN kann sie öffnen.</p>
+    <ul>
+      <li><b>Kein Konto, keine Cloud.</b> Alles bleibt im Haus.</li>
+      <li><b>Tarieren, Ein und Aus</b> vom Handy, die Tasten an der Waage gehen weiter.</li>
+      <li><b>Updates über WLAN,</b> ohne Aufschrauben.</li>
+      <li><b>Offene Schnittstelle</b> <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/docs/schnittstelle.md">für eigene Projekte</a>.</li>
+    </ul>
+  </div>
+  <div class="paar"><img class="h" loading="lazy" src="bilder/seite_wlan_verbunden.png" alt="Seite der Waage: WLAN mit Empfang"><img class="h" loading="lazy" src="bilder/seite_software.png" alt="Seite der Waage: Software und Update"></div>
+</div></section>
+
+<section class="hell" id="anschluss">
+  <h2>Fünf Litzen, mehr nicht</h2>
+  <p>Ein ESP32-C3 SuperMini hört an der Anzeige mit und drückt elektrisch die rechte Taste. Timemores Software bleibt unverändert.</p>
+  <div class="bildtafel"><img loading="lazy" src="bilder/tes005/schaltbild.svg" alt="Schaltbild: fünf Leitungen zwischen Waage und ESP32-C3 SuperMini"></div>
+  <p style="margin-top:22px"><a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/waagen/tes005/LIESMICH.md">Anleitung mit Lötpunkten und Prüfung</a></p>
+</section>
+
+<section>
+  <h2>So liest sie mit</h2>
+  <p class="matt">Die Datenleitung der Anzeige brauchen wir nicht. Der Takt allein verrät jede Ziffer.</p>
+  <img loading="lazy" style="margin-top:26px;width:100%" src="bilder/tes005/takt.svg" alt="Bits aus der Länge der Takt-Pause: 0 dauert 2,2 bis 2,6 Mikrosekunden, 1 dauert 2,9 bis 3,1">
+</section>
+
+<section style="background:var(--braun)">
+  <h2>Wo das Projekt steht</h2>
+  <div class="stand">
+    <div><h3>Läuft auf der Waage</h3><ul><li>Fassung 1.11 auf der großen Waage, Black Mirror Basic (TES005)</li><li>Gewicht über WLAN, etwa viermal je Sekunde</li><li>Einrichten, Bedienen und Updates im Browser</li></ul></div>
+    <div><h3>In der Erprobung</h3><ul><li>Stopp nach Gewicht an der Rocket R58</li><li>Bluetooth: eingebaut, noch mit keiner Gegenstelle erprobt</li></ul></div>
+    <div><h3>Folgt</h3><ul><li>Die kleine Waage, Black Mirror Nano (TES010)</li></ul></div>
+  </div>
+</section>
+
+<section class="warn">
+  <h2>Bevor du anfängst</h2>
+  <p><b>Nutzung auf eigene Gefahr. Mit Hilfe von KI erstellt.</b> Privates Bastelprojekt ohne jede Gewährleistung, erprobt an genau einer Waage. Bitte lies vorher den <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/HAFTUNG.md">Haftungsausschluss</a>.</p>
+  <p>Die Seite der Waage hat kein Kennwort. Jeder in deinem WLAN kann sie bedienen, gib sie nie ins Internet frei.</p>
+</section>
+
+<footer>
+  <p>Privat nachbauen, ändern und teilen: gern. Damit Geld verdienen: nein. Software unter <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a>, Anleitungen und Bilder unter <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/LICENSE-CC-BY-NC-SA-4.0">CC BY-NC-SA 4.0</a>, Fremdteile in <a href="https://github.com/SchwabJ/Timemore-Waage/blob/main/NOTICE">NOTICE</a>.</p>
+  <p>Privates Projekt, keine Verbindung zu Timemore oder Rocket Espresso. Die Namen beschreiben nur die Geräte. Bilder der Seite stammen aus der Demo, Werte darin sind Beispiele.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+Required Notice: Copyright 2026 SchwabJ (https://github.com/SchwabJ/Timemore-Waage)
+
+Nutzung auf eigene Gefahr, siehe HAFTUNG.md. In der Waage steckt ein Lithium-Akku.
+Das Projekt wird ohne jede Gewährleistung bereitgestellt, soweit das Gesetz es zulässt.
+Software, Schaltbilder, Texte und Bilder sind mit Hilfe von KI entstanden und an genau einer
+Waage erprobt.
+
+Lizenzen
+- Software (alles, was hier nicht anders genannt ist): PolyForm Noncommercial 1.0.0 (LICENSE)
+- Schaltbilder, Anleitungen und Texte (.md, waagen/, docs/) und eigene Bilder:
+  CC BY-NC-SA 4.0 (LICENSE-CC-BY-NC-SA-4.0). Die Demo unter docs/demo ist Software.
+Privat nachbauen, ändern und weitergeben ist erlaubt, Geld damit verdienen nicht. Das gilt
+auch für den Verkauf umgebauter Waagen. Maßgeblich ist der Lizenztext. Für die Fremdteile
+unten gelten deren eigene Lizenzen.
+
+Dieses Projekt ist nicht mit Timemore verbunden und wird von dort nicht unterstützt. Von
+Timemores Software ist nichts enthalten, in der Waage bleibt sie unverändert.
+
+Timemore, Black Mirror, Rocket, R58, Decent, Beanconqueror, Espressif, Arduino und andere Namen
+gehören ihren Inhabern und stehen hier nur zur Beschreibung. Keiner von ihnen ist an diesem
+Projekt beteiligt oder unterstützt es.
+
+Mitgelieferte Schrift (docs/bilder)
+- Montserrat, Copyright 2011 The Montserrat Project Authors: SIL Open Font License 1.1
+  (docs/bilder/Montserrat-OFL.txt)
+
+Aus dem Repo Rocket-R58 (https://github.com/SchwabJ/Rocket-R58), gleicher Urheber, gleiche Lizenzen
+- docs/bilder/rocket_app.png, docs/bilder/rocket_display.png, werkzeuge/bilder/chrome.mjs
+
+Beim Bauen geholte Fremdsoftware (nicht enthalten)
+- Arduino-Kern für ESP32 3.3.12 (arduino-esp32, Espressif Systems und Mitwirkende): LGPL 2.1
+  oder neuer. Daraus genutzt: WiFi und Network (LGPL 2.1 oder neuer), Preferences und Teile von
+  Update (Apache License 2.0), ESPmDNS (Copyright 2013 Tony DiCola, MIT License), DNSServer
+  (Kristijan Novoselić)
+- BLE-Bibliothek des Kerns (Neil Kolban, Ryan Powell, Espressif Systems): Apache License 2.0
+- ESP-IDF (Espressif Systems) mit Webserver und Treibern: Apache License 2.0. Enthält weitere
+  Teile mit eigenen Lizenzen
+Wer ein fertiges Abbild (.bin) weitergibt, muss diese Lizenzen mit beachten. Deshalb liegt hier
+keines bei.
+
+Bluetooth für andere Apps
+Der Code ist selbst geschrieben, nach der öffentlichen Beschreibung unter
+https://decentespresso.com/decentscale_api. Aus Beanconqueror (GPL-3.0,
+github.com/graphefruit/Beanconqueror) und openscale (GPL-3.0, github.com/decentespresso/openscale)
+ist kein Code übernommen. Es besteht keine Verbindung zu Decent Espresso oder Beanconqueror.

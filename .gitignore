@@ -1,0 +1,6 @@
+# Gebautes, entsteht mit werkzeuge/bauen.sh
+build/
+
+__pycache__/
+*.pyc
+.DS_Store

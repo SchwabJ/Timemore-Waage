@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1020" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" role="img"><title>Schaltbild der großen Waage</title><desc>Fünf Leitungen zwischen der Platine der Waage und dem ESP32-C3 SuperMini: Masse, 5 Volt, Takt, Freigabe und Taste. Strom kommt über die USB-Buchse des ESP. Der Akku ist abgesteckt.</desc>
+<rect width="1600" height="1020" fill="#fff"/>
+<rect width="1600" height="110" fill="#111"/><text x="40" y="70" font-size="44" fill="#fff" text-anchor="start" font-weight="700">Schaltbild: große Waage (TES005)</text><rect x="1170" y="26" width="390" height="58" rx="12" fill="#0b7d2e"/><text x="1365" y="65" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">ALLES STROMLOS</text>
+<rect x="40" y="150" width="600" height="790" rx="20" fill="#24211f"/>
+<text x="340" y="210" font-size="38" fill="#fff" text-anchor="middle" font-weight="700">Platine der Waage</text>
+<rect x="1040" y="150" width="520" height="790" rx="20" fill="#123a6b"/>
+<text x="1300" y="210" font-size="38" fill="#fff" text-anchor="middle" font-weight="700">ESP32-C3 SuperMini</text>
+<text x="1300" y="250" font-size="24" fill="#cfe0f5" text-anchor="middle" font-weight="500">Anschlüsse nach dem Aufdruck suchen</text>
+<path d="M590 330H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M590 330H1090" fill="none" stroke="#161616" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="90" y="296.0" width="500" height="68" rx="12" fill="#161616" stroke="#fff" stroke-width="3"/><text x="340.0" y="340.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">J2 Loch 1</text>
+<rect x="1090" y="296.0" width="180" height="68" rx="12" fill="#161616" stroke="#fff" stroke-width="3"/><text x="1180.0" y="340.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">G</text>
+<rect x="745" y="306" width="190" height="48" rx="24" fill="#fff" stroke="#161616" stroke-width="3"/><text x="840" y="339" font-size="26" fill="#161616" text-anchor="middle" font-weight="700">Masse</text>
+<path d="M590 450H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M590 450H1090" fill="none" stroke="#dc2626" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="90" y="416.0" width="500" height="68" rx="12" fill="#dc2626" stroke="#fff" stroke-width="3"/><text x="340.0" y="460.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">J2 Loch 4</text>
+<rect x="1090" y="416.0" width="180" height="68" rx="12" fill="#dc2626" stroke="#fff" stroke-width="3"/><text x="1180.0" y="460.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">5V</text>
+<rect x="745" y="426" width="190" height="48" rx="24" fill="#fff" stroke="#dc2626" stroke-width="3"/><text x="840" y="459" font-size="26" fill="#dc2626" text-anchor="middle" font-weight="700">5 V</text>
+<path d="M590 570H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M590 570H1090" fill="none" stroke="#16a34a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="90" y="536.0" width="500" height="68" rx="12" fill="#16a34a" stroke="#fff" stroke-width="3"/><text x="340.0" y="580.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">U10 Bein 7</text>
+<rect x="1090" y="536.0" width="180" height="68" rx="12" fill="#16a34a" stroke="#fff" stroke-width="3"/><text x="1180.0" y="580.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<rect x="745" y="546" width="190" height="48" rx="24" fill="#fff" stroke="#16a34a" stroke-width="3"/><text x="840" y="579" font-size="26" fill="#16a34a" text-anchor="middle" font-weight="700">Takt</text>
+<path d="M590 690H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M590 690H1090" fill="none" stroke="#2563eb" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="90" y="656.0" width="500" height="68" rx="12" fill="#2563eb" stroke="#fff" stroke-width="3"/><text x="340.0" y="700.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">U10 Bein 8</text>
+<rect x="1090" y="656.0" width="180" height="68" rx="12" fill="#2563eb" stroke="#fff" stroke-width="3"/><text x="1180.0" y="700.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<rect x="745" y="666" width="190" height="48" rx="24" fill="#fff" stroke="#2563eb" stroke-width="3"/><text x="840" y="699" font-size="26" fill="#2563eb" text-anchor="middle" font-weight="700">Freigabe</text>
+<path d="M590 810H1090" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M590 810H1090" fill="none" stroke="#9333ea" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="90" y="776.0" width="500" height="68" rx="12" fill="#9333ea" stroke="#fff" stroke-width="3"/><text x="340.0" y="820.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">Stift der Feder</text>
+<rect x="1090" y="776.0" width="180" height="68" rx="12" fill="#9333ea" stroke="#fff" stroke-width="3"/><text x="1180.0" y="820.5" font-size="30" fill="#fff" text-anchor="middle" font-weight="700">10</text>
+<rect x="745" y="786" width="190" height="48" rx="24" fill="#fff" stroke="#9333ea" stroke-width="3"/><text x="840" y="819" font-size="26" fill="#9333ea" text-anchor="middle" font-weight="700">Taste</text>
+<path d="M1270 450H1400V860" fill="none" stroke="#dc2626" stroke-width="10"/>
+<rect x="1310" y="840" width="180" height="150" rx="18" fill="#d6d9dd" stroke="#111" stroke-width="4"/>
+<text x="1400" y="905" font-size="32" fill="#111" text-anchor="middle" font-weight="700">USB-C</text>
+<text x="1400" y="942" font-size="24" fill="#111" text-anchor="middle" font-weight="600">5 V rein</text>
+<g transform="translate(90 868)"><rect width="230" height="56" rx="10" fill="#57534e" stroke="#a8a29e" stroke-width="3" stroke-dasharray="10 8"/><text x="115" y="38" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">J4: Akku ab</text></g>
+<g transform="translate(360 868)"><rect width="230" height="56" rx="10" fill="#57534e" stroke="#a8a29e" stroke-width="3" stroke-dasharray="10 8"/><text x="115" y="38" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">USB: bleibt frei</text></g>
+</svg>
