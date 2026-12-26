@@ -61,7 +61,7 @@ Danach USB wieder ab.
 
 ![Lötpunkte](../../docs/bilder/tes010/loetpunkte.svg)
 
-**Die Tara-Litze findest du mit dem Multimeter,** nicht nach der Farbe: Waage an, Schwarz auf GND. Die richtige Leitung hat 3,3 V und fällt auf 0 V, solange du Tara berührst. An der erprobten Waage ist es die rote der Tara-Tastenplatine.
+**Die Tara-Litze findest du mit dem Multimeter,** nicht nach der Farbe: Waage an, Schwarz auf GND. Die richtige Leitung hat 3,3 V und fällt auf 0 V, solange du Tara berührst. An der erprobten Waage ist es die rote der Tara-Tastenplatine. Sie bleibt angeschlossen, deine Litze kommt dazu.
 
 **Stolperstellen:**
 
@@ -91,7 +91,7 @@ Danach USB wieder ab.
 |---|---|
 | **Fassung 1.18n3** | Tara nach 1,3 s auf null, Einschalten bis zum ersten Gewicht 1,4 s, Ausschalten nach 2,7 s Druck |
 | **Direktfunk** | an der Rocket knapp 3 Minuten ohne Lücke, zusammen mit der großen Waage, unbelastet bei 0 g |
-| **Noch offen** | Werte ab 100 g, Überlast, Selbstabschaltung der Nano, der Dauertest über 5 Minuten, die 5 V an Li+ auf lange Sicht |
+| **Noch offen** | Werte ab 100 g (einmal 144,9 g gesehen, nicht gezielt geprüft), Überlast, Selbstabschaltung der Nano, der Dauertest über 5 Minuten, die 5 V an Li+ auf lange Sicht |
 
 ## Wenn etwas nicht klappt
 
