@@ -6,7 +6,7 @@ Das hier ist ein privates, kostenloses Bastelprojekt und kein Produkt. Es ist mi
 
 ## Worauf du dich einlässt
 
-- **Brandgefahr:** In der Waage steckt ein Lithium-Akku. Falsch angeschlossen, überladen, durchstochen oder kurzgeschlossen kann er brennen. In die umgebaute Nano darf nie wieder ein Akku, an seinem Anschluss liegen dann rund 5 V.
+- **Brandgefahr:** In der Waage steckt ein Lithium-Akku. Falsch angeschlossen, überladen, durchstochen oder kurzgeschlossen kann er brennen.
 - **Defekt:** Ein Lötfehler kann Waage, ESP oder Netzteil zerstören.
 - **Garantie, Gewährleistung, Versicherung:** Der Umbau kann Ansprüche gegen Händler, Hersteller und Versicherung kosten.
 - **Andere Waagen:** Modelle und Baujahre unterscheiden sich. Was hier passt, kann bei dir falsch sein.

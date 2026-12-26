@@ -3,8 +3,6 @@
 Vom Aufschrauben bis zum ersten Gewicht an der Maschine. Erprobt an **einer** Waage (Platine KP-CH-00233 REV A). Sieht deine anders aus: anhalten.
 
 > [!CAUTION]
-> **Der Akku kommt raus und nie wieder hinein.** Nach dem Umbau liegen rund 5 V an seinem Anschluss (Li+). Ein Akku verträgt höchstens 4,2 V, er kann brennen.
->
 > Du baust auf eigene Gefahr, die Garantie kann entfallen: [Haftungsausschluss](../../HAFTUNG.md).
 
 ## Was hier anders ist als bei der großen
@@ -36,7 +34,7 @@ Solange er noch allein am Rechner hängt: [Software bauen und aufspielen](../../
 ## 3. Akku raus, L1 raus
 
 1. USB ab, Waage aus, Gehäuse öffnen.
-2. Akku am Stecker VBAT abziehen und **ausbauen**. In sein Fach kommt der ESP.
+2. Akku am Stecker VBAT abziehen und **ausbauen**. Er bleibt draußen: Nach dem Umbau liegen rund 5 V an seinem Anschluss (Li+). In sein Fach kommt der ESP.
 3. **L1 auslöten**, das kleine Bauteil neben der USB-Buchse. Damit bekommt der Lader keinen Strom mehr.
 4. Prüfen: USB an die Waage, Schwarz auf die Fläche GND.
 
@@ -69,7 +67,6 @@ Danach USB wieder ab.
 
 - **5 und 5V liegen am ESP gegenüber.** Die Tara-Litze an 5V zerstört womöglich die Taste.
 - **Kein Kleber und keine Litze auf die Antenne** des ESP, das Metallgehäuse schluckt schon genug.
-- **Am ESP kein USB einstecken,** wenn die Waage selbst am USB hängt.
 
 ## 5. Prüfen, noch ohne Strom
 
