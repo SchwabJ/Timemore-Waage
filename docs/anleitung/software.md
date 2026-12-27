@@ -89,7 +89,7 @@ arduino-cli upload --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=min_
 
 1. Neue Fassung bauen.
 2. Freigeben, danach ist das Update 10 Minuten offen:
-   - **Große Waage:** auf ihrer Seite **Software › Update freigeben**, dann innerhalb von 45 Sekunden **zweimal kurz auf die Waage drücken**, jeweils mit mehr als 100 g. Einstecken oder Einschalten an der Taste gibt ebenfalls frei.
+   - **Große Waage:** auf ihrer Seite **Software › Update freigeben**, dann innerhalb von 45 Sekunden **zweimal kurz auf die Waage drücken**, jeweils mit mehr als 100 g. Einstecken oder Einschalten an der Taste gibt ebenfalls frei. Auch das ist kein voller Schutz: Jeder in deinem WLAN kann die Freigabe anfordern, und zweimal etwas Schweres auflegen und abnehmen zählt wie Drücken. Danach nimmt die Waage das Update von jedem im Netz an.
    - **Nano:** Netzstecker kurz ziehen. Das ist kein echter Schutz: Auch ein neuer Name startet sie neu, und das kann jeder in deinem WLAN.
 3. Seite der Waage öffnen: **Software › Datei wählen**, dann die Datei aus `build/` und **Aufspielen**.
 
