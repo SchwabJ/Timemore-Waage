@@ -19,8 +19,8 @@ Bis jetzt läuft das auf **zwei** Waagen, einer großen und einer Nano. Mit dein
 - Wie viele Schrauben hat das Gehäuse, und wo sitzen sie?
 - Wo liegt der ESP am besten?
 - Wie kalibriert man die Waage selbst?
-- Betrieb mit Akku statt am USB
-- Zugang absichern: Kennwort für die Seite, Update nur nach echtem Einstecken und mit Signatur, Direktfunk verschlüsselt
+- Große Waage auf Akku: Wie lange hält er, wie viel Strom braucht sie, und stimmt das gelesene Akkuzeichen mit der Anzeige überein?
+- Zugang absichern: Kennwort für die Seite, Update mit Signatur, bei der Nano erst nach echtem Einstecken, Direktfunk verschlüsselt
 - Nano: Stimmen die Werte ab 100 g, was zeigt sie bei Überlast, und wann schaltet sie sich selbst ab?
 - Nano: Welcher Chip steckt in anderen Baujahren?
 

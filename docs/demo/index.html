@@ -25,14 +25,14 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:active{filt
 <h1 id="t">Waage</h1><p id="z"></p>
 <div class="c" id="w"><div id="g">–</div><div id="e">Gramm</div><svg id="c" viewBox="0 0 340 150" role="img" aria-label="Gewicht der letzten 60 Sekunden"><path d="M36 10H336M36 65H336M36 120H336"/><g text-anchor="end"><text x="28" y="15" id="y2"></text><text x="28" y="70" id="y1"></text><text x="28" y="125">0</text></g><text x="36" y="144">60 s</text><text x="336" y="144" text-anchor="end">jetzt</text><path id="k"/></svg></div>
 <div class="zw"><button class="b p" id="ta">Tarieren</button><button class="b" id="ea">Einschalten</button></div>
-<h2>Einstellungen</h2><div class="c"><button class="y" data-u="uw">WLAN<span id="ws"></span></button><button class="y" data-u="un">Name<span id="ns"></span></button><button class="y" data-u="uu">Software<span id="fs"></span></button></div>
+<h2>Einstellungen</h2><div class="c"><button class="y" data-u="uw">WLAN<span id="ws"></span></button><button class="y" data-u="un">Name<span id="ns"></span></button><button class="y" id="sp" role="switch">Strom sparen<span id="ss"></span></button><button class="y" data-u="uu">Software<span id="fs"></span></button></div>
 <div class="u" id="uw" hidden><form role="dialog" aria-modal="true" aria-label="WLAN"><div class="h"><button type="button" data-zu>Schließen</button>WLAN<button>Verbinden</button></div>
 <div class="c" id="wj"><div class="x">Verbunden<span id="wn"></span></div><div class="x">Empfang<span id="we"></span></div></div>
 <h2>Netze</h2><div class="c"><div id="l" role="group" aria-label="Gefundene Netze"></div></div><div class="zw"><button type="button" class="b" id="nl">Neu suchen</button><button type="button" class="b" id="na">Anderes Netz</button></div>
 <div class="c m"><label class="x" id="ln" hidden>Netzname<input id="n" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label class="x">Kennwort<input id="p" type="password" maxlength="64" autocomplete="off"></label></div><button type="button" class="b w m" id="v">WLAN vergessen</button></form></div>
 <div class="u" id="un" hidden><form role="dialog" aria-modal="true" aria-label="Name"><div class="h"><button type="button" data-zu>Abbrechen</button>Name<button>Sichern</button></div><div class="c"><label class="x">Name<input id="nn" maxlength="24" required></label><div class="x">Adresse<span id="ad"></span></div></div></form></div>
 <div class="u" id="uu" hidden><form role="dialog" aria-modal="true" aria-label="Software"><div class="h"><button type="button" data-zu>Schließen</button>Software<i></i></div><div class="c"><div class="x">Fassung<span id="fa"></span></div><div class="x">Waage<span id="mo"></span></div><div class="x">Update<button type="button" class="i" id="ui" aria-label="Erklärung zum Update" aria-expanded="false">i</button><span id="us"></span></div></div>
-<p class="n" id="ut" hidden>Zum Schutz geht ein Update nur in den ersten 10 Minuten nach dem Einstecken. Stecker kurz ziehen, dann Datei wählen.</p><input id="u" type="file" accept=".bin" hidden><button type="button" class="b m" id="uf">Datei wählen</button><button class="b p m" id="ub" hidden>Aufspielen</button></form></div>
+<p class="n" id="ut" hidden>Zum Schutz musst du an der Waage stehen: Knopf antippen, dann zweimal kurz auf die Waage drücken. Danach ist das Update 10 Minuten offen.</p><button type="button" class="b p m" id="ur">Update freigeben</button><input id="u" type="file" accept=".bin" hidden><button type="button" class="b m" id="uf">Datei wählen</button><button class="b p m" id="ub" hidden>Aufspielen</button></form></div>
 <div id="s" role="status"></div>
 <script>
 // Spielt die Waage nach, damit ihre Seite ohne Waage läuft. Alle Werte sind erfunden.
@@ -40,7 +40,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:active{filt
 // Für Bilder: ?sek=40 zeigt sofort 40 s Verlauf und hält dort an, ?ein öffnet die Einrichtung, ?aus eine ausgeschaltete Waage.
 {
   const wahl = new URLSearchParams(location.search), echt = Date.now.bind(Date);
-  const RUNDE = 56, stand = { name: 'Waage', adresse: 'http://waage.local', ip: '192.0.2.10', wlan: 'Zuhause', empfang: -58, einrichtung: false, probe: null, fassung: '1.11', modell: 'TES005', update: true, sucht: false, netze: ['Zuhause', 'Gartenhaus', 'Gast'] };
+  const RUNDE = 56, stand = { name: 'Waage', adresse: 'http://waage.local', ip: '192.0.2.10', wlan: 'Zuhause', empfang: -58, einrichtung: false, probe: null, fassung: '1.17', modell: 'TES005', update: false, freigabe: false, sparen: false, sucht: false, netze: ['Zuhause', 'Gartenhaus', 'Gast'] };
   if (wahl.has('ein')) Object.assign(stand, { wlan: '', ip: '', empfang: 0, einrichtung: true });
   let an = !wahl.has('aus'), null_g = 0, nr = 0, ws = null;
   // Ein Bezug: leer, Tropfen, Fluss, Nachtropfen, Tasse weg
@@ -76,6 +76,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:active{filt
     if (u == '/name') { stand.name = o.body; return gut(); }
     if (u == '/suchen') { stand.sucht = true; setTimeout(() => { stand.sucht = false; }, 2500); return gut(); }
     if (u == '/vergessen') { Object.assign(stand, { wlan: '', empfang: 0 }); return gut(); }
+    if (u == '/sparen') { stand.sparen = o.body == '1'; return gut(); }
+    if (u == '/freigeben') { an = true; stand.freigabe = true; setTimeout(() => Object.assign(stand, { freigabe: false, update: true }), 4000); return gut(); }   // die Waage wartet hier auf zweimal Drücken
     return nein('In der Demo nicht möglich');
   };
 }
@@ -97,7 +99,7 @@ function wahl(n){$('n').value=n;$('ln').hidden=true;mark();$('p').focus()}functi
 function liste(){const j=JSON.stringify(st.netze);$('nl').disabled=st.sucht;T('nl',st.sucht?'Suche …':'Neu suchen');if(j==alt)return;alt=j;$('l').replaceChildren(...st.netze.map(n=>{const o=document.createElement('button');o.type='button';o.className='y';o.textContent=n;o.onclick=()=>wahl(n);return o}));mark()}
 async function stand(){try{const r=await fetch('/stand');if(!r.ok)return;st=await r.json()}catch(e){return}
 T('t',st.name);document.title=st.name;T('ns',st.name);T('ws',st.wlan||'Nicht verbunden');T('wn',st.wlan);T('we',(st.empfang>-60?'Sehr gut':st.empfang>-70?'Gut':st.empfang>-80?'Mittel':'Schwach')+', '+String(st.empfang).replace('-','−')+' dBm');$('wj').hidden=$('v').hidden=!st.wlan;
-T('fs',st.fassung);T('fa',st.fassung);T('mo',st.modell);T('us',st.update?'Bereit':'Gesperrt');$('uf').disabled=$('ub').disabled=!st.update||warte==2;T('ad',st.adresse.replace('http://',''));
+T('ss',st.sparen?'An':st.neustart&&st.neustart.schutz?'Aus nach Fehler':'Aus');$('sp').setAttribute('aria-checked',!!st.sparen);T('fs',st.fassung);T('fa',st.fassung);T('mo',st.modell);T('us',st.update?'Bereit':'Gesperrt');$('uf').disabled=$('ub').disabled=!st.update||warte==2;$('ur').hidden=st.update;$('uf').hidden=!st.update;$('ur').disabled=st.freigabe;T('ur',st.freigabe?'Zweimal auf die Waage drücken':'Update freigeben');T('ad',st.adresse.replace('http://',''));
 if(erst){erst=0;if(st.einrichtung)zeig('uw')}liste();
 if(warte==1){if(st.wlan&&!st.probe){warte=0;zu();lang('Verbunden. Jetzt im Heimnetz: '+st.adresse)}else if(st.probe=='fehler'){warte=0;lang('Klappt nicht. Netz und Kennwort prüfen.')}}}
 const post=(u,d)=>fetch(u,{method:'POST',body:d}).then(async r=>{if(!r.ok)throw await r.text()}),form=(u,f)=>$(u).querySelector('form').onsubmit=e=>{e.preventDefault();f()};
@@ -106,6 +108,6 @@ form('uw',()=>{if(!$('n').value)return s('Erst dein Netz antippen');post('/wlan'
 form('un',()=>post('/name',$('nn').value).then(()=>{zu();lang('Gesichert, Waage startet neu')}).catch(()=>s('Name: 1 bis 24 Zeichen')));
 let v2=0;function nochmal(x){clearTimeout(v2);v2=x?setTimeout(()=>nochmal(0),4000):0;T('v',x?'Wirklich vergessen?':'WLAN vergessen')}
 $('v').onclick=()=>{if(!v2)return nochmal(1);nochmal(0);post('/vergessen').then(()=>{zu();lang('Vergessen. Neu verbinden über das Netz der Waage.')}).catch(()=>s('Bitte nochmal'))};
-$('ui').onclick=()=>{$('ut').hidden=!$('ut').hidden;$('ui').setAttribute('aria-expanded',!$('ut').hidden)};$('uf').onclick=()=>$('u').click();$('u').onchange=()=>{const d=$('u').files[0];T('uf',d?d.name:'Datei wählen');$('ub').hidden=!d};
+$('ur').onclick=()=>post('/freigeben').then(stand).catch(()=>s('Bitte nochmal'));$('sp').onclick=()=>post('/sparen',st.sparen?'0':'1').then(()=>lang('Gesichert, Waage startet neu')).catch(()=>s('Bitte nochmal'));$('ui').onclick=()=>{$('ut').hidden=!$('ut').hidden;$('ui').setAttribute('aria-expanded',!$('ut').hidden)};$('uf').onclick=()=>$('u').click();$('u').onchange=()=>{const d=$('u').files[0];T('uf',d?d.name:'Datei wählen');$('ub').hidden=!d};
 form('uu',()=>{const d=$('u').files[0];if(!d||warte)return;warte=2;$('ub').disabled=true;s('Spiele auf, bitte eingesteckt lassen …');fest=Date.now()+180000;post('/update',d).then(()=>lang('Fertig, Waage startet neu')).catch(e=>lang('Nicht aufgespielt: '+e)).finally(()=>setTimeout(()=>{warte=0},9000))});
 setInterval(()=>{if(fest&&Date.now()>fest)s('');kurve()},1000);stand();setInterval(stand,3000);lage('Verbinde …','–');kurve();los()</script></html>

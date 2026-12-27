@@ -3,7 +3,7 @@
 // Für Bilder: ?sek=40 zeigt sofort 40 s Verlauf und hält dort an, ?ein öffnet die Einrichtung, ?aus eine ausgeschaltete Waage.
 {
   const wahl = new URLSearchParams(location.search), echt = Date.now.bind(Date);
-  const RUNDE = 56, stand = { name: 'Waage', adresse: 'http://waage.local', ip: '192.0.2.10', wlan: 'Zuhause', empfang: -58, einrichtung: false, probe: null, fassung: 'FASSUNG', modell: 'MODELL', update: true, sucht: false, netze: ['Zuhause', 'Gartenhaus', 'Gast'] };
+  const RUNDE = 56, stand = { name: 'Waage', adresse: 'http://waage.local', ip: '192.0.2.10', wlan: 'Zuhause', empfang: -58, einrichtung: false, probe: null, fassung: 'FASSUNG', modell: 'MODELL', update: false, freigabe: false, sparen: false, sucht: false, netze: ['Zuhause', 'Gartenhaus', 'Gast'] };
   if (wahl.has('ein')) Object.assign(stand, { wlan: '', ip: '', empfang: 0, einrichtung: true });
   let an = !wahl.has('aus'), null_g = 0, nr = 0, ws = null;
   // Ein Bezug: leer, Tropfen, Fluss, Nachtropfen, Tasse weg
@@ -39,6 +39,8 @@
     if (u == '/name') { stand.name = o.body; return gut(); }
     if (u == '/suchen') { stand.sucht = true; setTimeout(() => { stand.sucht = false; }, 2500); return gut(); }
     if (u == '/vergessen') { Object.assign(stand, { wlan: '', empfang: 0 }); return gut(); }
+    if (u == '/sparen') { stand.sparen = o.body == '1'; return gut(); }
+    if (u == '/freigeben') { an = true; stand.freigabe = true; setTimeout(() => Object.assign(stand, { freigabe: false, update: true }), 4000); return gut(); }   // die Waage wartet hier auf zweimal Drücken
     return nein('In der Demo nicht möglich');
   };
 }

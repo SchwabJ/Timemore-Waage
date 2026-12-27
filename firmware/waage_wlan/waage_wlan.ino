@@ -7,10 +7,17 @@
 #include "esp_timer.h"
 #include "esp_cpu.h"
 #include "esp_wifi.h"
+#include "esp_sleep.h"
+#include "esp_pm.h"
+#if CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH
+#include "esp_core_dump.h"
+#endif
+#include "driver/gpio.h"
 #include "soc/gpio_reg.h"
 #include "modell.h"
 #include "seite_gz.h"   // aus seite.h mit seite_packen.py
 #include <Update.h>
+#include "esp_ota_ops.h"
 #include "n_waage_paket.h"
 #include <BLEDevice.h>
 #include <BLEServer.h>
@@ -20,35 +27,51 @@
 #include <lwip/sockets.h>
 #include <lwip/tcp.h>
 
-#define FASSUNG "1.11"
-struct Befehl { char cmd[8]; int fd; nwp_befehl_t p; };   // fd -1 = über USB, -2 = Bluetooth (offenes Protokoll), -3 = Paket über Bluetooth
+#define FASSUNG "1.17"
+void sparStart();
+struct Befehl { char cmd[8]; int fd; nwp_befehl_t p; };   // fd -4 = nur wecken, -1 = über USB, -2 = Bluetooth (offenes Protokoll), -3 = Paket über Bluetooth
 struct Sendung { int fd; char text[260]; };   // fd -1 = an alle
 
 QueueHandle_t befehle;
+// Sparmodus (Akku), ab Werk aus. Das WLAN bleibt immer verbunden. Ist die Waage aus, schläft der ESP zwischen den Funkfeuern des Routers
+// (automatischer Light Sleep, nur im Bau mit ESP-IDF, siehe idf/). Es weckt die Taste über die Anzeigeleitungen oder ein Befehl aus dem Netz.
+bool wach = false;   // "an" befohlen: nach der Selbstabschaltung wieder einschalten
+bool sparen = false, schlafStoert = false, scharf = false; volatile bool weckruf = false; volatile uint32_t geschlafenMs = 0;
+// Stufe 1 = Light Sleep, der Quarz bleibt an: Das IDF hält die Kernspannung dann bei 1,1 V. Mit dem üblichen Wert (0,6 V) kam der erprobte ESP nicht mehr aus dem Schlaf zurück (grund 7).
+// Stufe 2 = ohne Light Sleep, nur zum Vergleichen, über /sparen mit 2
+uint8_t sparStufe = 1; volatile uint32_t schlafZahl = 0;
+RTC_NOINIT_ATTR uint32_t rtcMarke, rtcNr, rtcPlanMs, rtcDrin; uint32_t hingNr = 0, hingPlanMs = 0; bool hing = false;   // übersteht den Watchdog: In welcher Schlafphase hing er?
+// Schutz: Die Marke steht im Flash, sobald der ESP zum ersten Mal schläft, und fällt nach 10 min Lauf. Startet er mit Marke neu, war es ein Absturz.
+uint32_t starts = 0, stuerze = 0; bool schutz = false, marke = false; const uint32_t STURZ_MAX = 3, RUHIG = 600000; String absturz = "null";
+uint8_t ruhePegel = 0xFF; uint32_t fehlWecken = 0;   // ruhePegel: Bit 0 Takt, Bit 1 Freigabe bei Waage aus
+#if CONFIG_PM_ENABLE
+esp_pm_lock_handle_t wachSperre = nullptr;
+#endif
 const int NB = 16;
 const uint32_t US = 160;
 static inline uint32_t IRAM_ATTR lies() { return REG_READ(GPIO_IN_REG); }
 // Wartet auf die Übertragung mit Adressbefehl 0xC0, liefert Anzahl Bytes in b[], unsicher = Bits nahe der Schwelle
+uint8_t roh[NB]; int rohN = 0; uint16_t nullMax = 0, einsMin = 0;   // Diagnose in /stand: letzte Übertragung, längste 0 und kürzeste 1 in 0,01 us
 uint8_t zweifel[NB];   // je Byte: Bits nahe der Schwelle
 int IRAM_ATTR empfange(uint8_t *b, int &unsicher) {
   const uint32_t C = 1u << CLK, S = 1u << STB;
   uint32_t t0 = millis();
   while (lies() & S) if (millis() - t0 > 700 || uxQueueMessagesWaiting(befehle)) return -1;   // Befehle warten nicht
   noInterrupts();
-  int bits = 0; uint32_t start = esp_cpu_get_cycle_count(), ruhe = start; bool fertig = false;
+  int bits = 0; uint32_t nMax = 0, eMin = 0xFFFF; uint32_t start = esp_cpu_get_cycle_count(), ruhe = start; bool fertig = false;
   unsicher = 0; for (int i = 0; i < NB; i++) b[i] = zweifel[i] = 0;
   while (true) {
     uint32_t r = lies(), t = esp_cpu_get_cycle_count();
     if (r & S) {
       if (bits >= 16 && b[0] == 0xC0) { fertig = true; break; }
-      if (bits) { bits = 0; unsicher = 0; for (int i = 0; i < NB; i++) b[i] = zweifel[i] = 0; ruhe = t; }
+      if (bits) { bits = 0; unsicher = 0; nMax = 0; eMin = 0xFFFF; for (int i = 0; i < NB; i++) b[i] = zweifel[i] = 0; ruhe = t; }
       if (t - ruhe > 300 * US) break;
     } else if (!(r & C)) {
       uint32_t f = t;
       while (!(lies() & C)) if (esp_cpu_get_cycle_count() - f > 1000 * US) { interrupts(); return -2; }
       uint32_t d = esp_cpu_get_cycle_count() - f;
       if (bits < NB * 8) {
-        if (d > BIT_EINS * US / 100) b[bits / 8] |= 1 << (bits % 8);
+        if (d > BIT_EINS * US / 100) { b[bits / 8] |= 1 << (bits % 8); if (d < eMin) eMin = d; } else if (d > nMax) nMax = d;
         if (d > BIT_MAX * US / 100 || (d > BIT_VON * US / 100 && d < BIT_BIS * US / 100)) { unsicher++; zweifel[bits / 8] |= 1 << (bits % 8); }   // Pause durch Interrupt im Hauptchip verlängert
         bits++;
       }
@@ -56,6 +79,7 @@ int IRAM_ATTR empfange(uint8_t *b, int &unsicher) {
     if (t - start > 20000 * US) break;
   }
   interrupts();
+  if (fertig) { rohN = bits / 8; memcpy(roh, b, NB); nullMax = nMax * 100 / US; einsMin = eMin == 0xFFFF ? 0 : eMin * 100 / US; }
   return fertig ? bits / 8 : 0;
 }
 char ziffer(uint8_t s) {
@@ -97,10 +121,24 @@ char neuSsid[33], neuPass[65];
 String name = "Waage", netzname;               // Name für Bluetooth und Oberfläche; netzname = Adresse im Heimnetz ohne .local
 uint32_t neustartUm = 0, schliessUm = 0, probeSeit = 0;
 volatile bool vergessen = false, updateLaeuft = false;
-const uint32_t UPDATE_FENSTER = 600000;        // Update nur in den ersten 10 min nach dem Einstecken: Wer es will, muss an der Waage sein
+const uint32_t UPDATE_FENSTER = 600000;        // Update nur 10 min nach Einstecken oder Einschalten an der Taste: Wer es will, muss an der Waage sein
+volatile bool fenster = false; volatile uint32_t fensterAb = 0;   // ein Neustart über das Netz öffnet es nicht
+void fensterAuf() { fensterAb = millis(); fenster = true; }
+bool updateOffen() { if (fenster && millis() - fensterAb > UPDATE_FENSTER) fenster = false; return fenster; }
+// Freigabe ohne Taste: Knopf auf der Seite, dann zweimal kurz auf die Waage drücken. Das kann nur, wer davor steht.
+volatile uint32_t freiBis = 0; volatile bool freiNeu = false;
+const uint32_t FREI_ZEIT = 45000; const float FREI_AN = 100, FREI_AB = 40;   // Gramm über dem Ausgangswert
+void freigabePflege(float w, bool zuSchwer) {   // je Messwert
+  static float basis = 0; static bool gedr = false; static int male = 0;
+  if (!freiBis) return;
+  if ((int32_t)(millis() - freiBis) > 0) { freiBis = 0; return; }
+  if (freiNeu) { if (zuSchwer) return; freiNeu = false; basis = w; gedr = false; male = 0; return; }
+  if (!gedr && (zuSchwer || w - basis >= FREI_AN)) gedr = true;
+  else if (gedr && !zuSchwer && w - basis <= FREI_AB) { gedr = false; if (++male >= 2) { freiBis = 0; fensterAuf(); } }
+}
 String alsJson(const String &s) { String e; for (char c : s) { if (c == '"' || c == '\\') e += '\\'; if ((uint8_t)c >= 32) e += c; } return e; }
 void nameLaden() {
-  Preferences p; p.begin("waage"); name = p.getString("name", "Waage"); p.end();
+  Preferences p; p.begin("waage"); name = p.getString("name", "Waage"); sparen = p.getBool("sparen", false); sparStufe = p.getUChar("sparart", 1) == 2 ? 2 : 1; p.end();
   netzname = ""; String n = name; n.toLowerCase(); n.replace("ä", "ae"); n.replace("ö", "oe"); n.replace("ü", "ue"); n.replace("Ä", "ae"); n.replace("Ö", "oe"); n.replace("Ü", "ue"); n.replace("ß", "ss");
   for (char c : n) if (isalnum((uint8_t)c)) netzname += c; else if (netzname.length() && !netzname.endsWith("-")) netzname += '-';
   while (netzname.endsWith("-")) netzname.remove(netzname.length() - 1);
@@ -180,10 +218,21 @@ esp_err_t namePost(httpd_req_t *r) {
   Preferences p; p.begin("waage"); p.putString("name", n); p.end(); neustartUm = millis() + 800;
   return httpd_resp_sendstr(r, "ok");
 }
+esp_err_t freigebenPost(httpd_req_t *r) {
+  NUR_EIGENE; freiNeu = true; freiBis = millis() + FREI_ZEIT; if (!freiBis) freiBis = 1;
+  Befehl k = {}; k.fd = -2; strcpy(k.cmd, "an"); xQueueSend(befehle, &k, 0);   // zum Drücken muss sie an sein; ist sie an, passiert nichts
+  return httpd_resp_sendstr(r, "ok");
+}
+esp_err_t sparenPost(httpd_req_t *r) {   // Rumpf: 1 oder 0
+  NUR_EIGENE; char b[4];
+  if (!rumpf(r, b, 3) || b[1] || b[0] < '0' || b[0] > '2') return httpd_resp_send_err(r, HTTPD_400_BAD_REQUEST, "0, 1 oder 2");
+  Preferences p; p.begin("waage"); p.putBool("sparen", b[0] != '0'); p.putUChar("sparart", b[0] == '2' ? 2 : 1); p.putUInt("stuerze", 0); p.putBool("marke", false); p.putBool("schutz", false); p.end(); neustartUm = millis() + 800;   // Bluetooth lässt sich nur beim Start weglassen
+  return httpd_resp_sendstr(r, "ok");
+}
 esp_err_t vergessenPost(httpd_req_t *r) { NUR_EIGENE; vergessen = true; return httpd_resp_sendstr(r, "ok"); }
 esp_err_t updatePost(httpd_req_t *r) {
   NUR_EIGENE;
-  if (millis() > UPDATE_FENSTER) return httpd_resp_send_err(r, HTTPD_403_FORBIDDEN, "Stecker kurz ziehen, dann innerhalb von 10 Minuten");
+  if (!updateOffen()) return httpd_resp_send_err(r, HTTPD_403_FORBIDDEN, "Erst freigeben: Knopf auf der Seite, dann zweimal kurz auf die Waage drücken");
   if (updateLaeuft || r->content_len < 100000 || !Update.begin(r->content_len)) return httpd_resp_send_err(r, HTTPD_400_BAD_REQUEST, "Datei passt nicht");
   updateLaeuft = true; static uint8_t b[1024]; size_t rest = r->content_len; int still = 0;
   while (rest) {
@@ -202,12 +251,64 @@ esp_err_t seiteGet(httpd_req_t *r) {
   httpd_resp_set_hdr(r, "Content-Encoding", "gzip");
   return httpd_resp_send(r, (const char *)SEITE_GZ, sizeof SEITE_GZ);
 }
+// Akkuzeichen: b[9], Bit 1 bis 3 vermutlich drei Balken, beim Laden laufen sie durch. Ziffern ganz leer = Waage aus, auch wenn die Anzeige wegen des Ladens weiterläuft.
+uint8_t akkuBild = 0; uint32_t akkuNeu = 0, leerBild = 0;
+bool nurAkkuzeichen(const uint8_t *b, int n, uint32_t j) {
+  if (n >= 10) { if (akkuBild && b[9] && b[9] != akkuBild) akkuNeu = j; if (b[9]) akkuBild = b[9]; }
+  for (int i = 1; i < 9; i++) if (b[i]) return false;
+  leerBild = j; return true;
+}
+bool laedt() { return akkuNeu && millis() - akkuNeu < 5000; }
+bool nurLaden() { return laedt() && leerBild && millis() - leerBild < 2000; }
+String akkuJson() {
+  char t[80]; snprintf(t, sizeof t, ",\"akku\":{\"zeichen\":\"%02X\",\"balken\":%d,\"laedt\":%s}", akkuBild, akkuBild ? __builtin_popcount(akkuBild & 0x0E) : -1, laedt() ? "true" : "false"); return t;
+}
+String diagnose() {
+  String t = ",\"anzeige\":{\"roh\":\""; char h[4]; for (int i = 0; i < rohN; i++) { snprintf(h, sizeof h, "%02X", roh[i]); t += h; }
+  return t + "\",\"null_max\":" + nullMax + ",\"eins_min\":" + einsMin + ",\"wach\":" + (wach ? "true" : "false") + "}";
+}
+// Letzter Absturz aus dem Flash. Nur Adressen, nie Speicherinhalt: Dort könnte das WLAN-Kennwort stehen.
+void absturzLesen() {
+#if CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH && CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF
+  esp_core_dump_summary_t *z = (esp_core_dump_summary_t *)malloc(sizeof *z); if (!z) return;
+  if (esp_core_dump_get_summary(z) == ESP_OK) {
+    char t[160]; snprintf(t, sizeof t, "{\"elf\":\"%.8s\",\"task\":\"%.15s\",\"pc\":\"%08lX\",\"ra\":\"%08lX\",\"grund\":%lu,\"wert\":\"%08lX\",\"stapel\":\"", (const char *)z->app_elf_sha256, z->exc_task,
+      (unsigned long)z->exc_pc, (unsigned long)z->ex_info.ra, (unsigned long)z->ex_info.mcause, (unsigned long)z->ex_info.mtval);
+    absturz = t; int n = 0;
+    for (uint32_t i = 0; i + 4 <= z->exc_bt_info.dump_size && i + 4 <= sizeof z->exc_bt_info.stackdump && n < 24; i += 4) {
+      uint32_t a; memcpy(&a, z->exc_bt_info.stackdump + i, 4);
+      if ((a >= 0x42000000 && a < 0x42200000) || (a >= 0x40380000 && a < 0x403E0000)) { snprintf(t, sizeof t, n++ ? " %08lX" : "%08lX", (unsigned long)a); absturz += t; }
+    }
+    absturz += "\"}";
+  }
+  free(z);
+#endif
+}
+void schutzStart() {
+  if (rtcMarke == 0x57414147 && esp_reset_reason() != ESP_RST_POWERON && rtcDrin == 1) { hing = true; hingNr = rtcNr; hingPlanMs = rtcPlanMs; }
+  rtcMarke = 0x57414147; rtcDrin = 0; rtcNr = rtcPlanMs = 0;
+  Preferences p; p.begin("waage"); starts = p.getUInt("starts", 0) + 1; p.putUInt("starts", starts); stuerze = p.getUInt("stuerze", 0); schutz = p.getBool("schutz", false);
+  if (p.getBool("marke", false)) {
+    p.putBool("marke", false); if (esp_reset_reason() != ESP_RST_SW) p.putUInt("stuerze", ++stuerze);
+    if (sparen && stuerze >= STURZ_MAX) { sparen = false; schutz = true; p.putBool("sparen", false); p.putBool("schutz", true); }
+  }
+  p.end(); absturzLesen();
+}
+void schutzMarke() { if (marke || Serial.isPlugged()) return;   // am Rechner schläft er nicht, Umstecken ist dann kein Absturz
+  marke = true; Preferences p; p.begin("waage"); p.putBool("marke", true); p.end(); }
+void schutzPflege() {   // 10 min mit Schlaf überstanden: Zähler zurück
+  static uint32_t seit = 0; static bool gut = false; if (!marke) { seit = millis(); return; } if (gut || millis() - seit < RUHIG) return;
+  gut = true; stuerze = 0; Preferences p; p.begin("waage"); p.putBool("marke", false); p.putUInt("stuerze", 0); p.end();
+}
+String neustartJson() {
+  return String(",\"neustart\":{\"grund\":") + (int)esp_reset_reason() + ",\"starts\":" + starts + ",\"stuerze\":" + stuerze + ",\"schutz\":" + (schutz ? "true" : "false") + ",\"stufe\":" + sparStufe + ",\"absturz\":" + absturz + "}";
+}
 esp_err_t standGet(httpd_req_t *r) {
   httpd_resp_set_type(r, "application/json"); httpd_resp_set_hdr(r, "Connection", "close"); httpd_resp_set_hdr(r, "Cache-Control", "no-store");
   bool da = WiFi.status() == WL_CONNECTED;
   String j = "{\"name\":\"" + alsJson(name) + "\",\"adresse\":\"http://" + netzname + ".local\",\"ip\":\"" + (da ? WiFi.localIP().toString() : String("")) + "\",\"wlan\":\"" + alsJson(da ? WiFi.SSID() : String("")) +
     "\",\"empfang\":" + (da ? WiFi.RSSI() : 0) + ",\"einrichtung\":" + (einrichtung ? "true" : "false") + ",\"probe\":" + (probeSeit ? (millis() - probeSeit > 20000 ? "\"fehler\"" : "\"laeuft\"") : "null") +
-    ",\"fassung\":\"" FASSUNG "\",\"modell\":\"" MODELL "\",\"update\":" + (millis() < UPDATE_FENSTER ? "true" : "false") + ",\"sucht\":" + (suchen || sucht ? "true" : "false") + ",\"netze\":" + netzListe() + "}";
+    ",\"fassung\":\"" FASSUNG "\",\"modell\":\"" MODELL "\",\"update\":" + (updateOffen() ? "true" : "false") + ",\"freigabe\":" + (freiBis && (int32_t)(millis() - freiBis) <= 0 ? "true" : "false") + ",\"sparen\":" + (sparen ? "true" : "false") + ",\"schlaf\":{\"stoert\":" + (schlafStoert ? "true" : "false") + ",\"fehlwecken\":" + fehlWecken + ",\"pegel\":" + (ruhePegel == 0xFF ? -1 : ruhePegel) + ",\"lauf_ms\":" + millis() + ",\"geschlafen_ms\":" + geschlafenMs + ",\"phasen\":" + schlafZahl + (hing ? String(",\"hing\":{\"phase\":") + hingNr + ",\"plan_ms\":" + hingPlanMs + "}" : String("")) + "}" + diagnose() + akkuJson() + neustartJson() + ",\"sucht\":" + (suchen || sucht ? "true" : "false") + ",\"netze\":" + netzListe() + "}";
   return httpd_resp_send(r, j.c_str(), j.length());
 }
 esp_err_t wlanPost(httpd_req_t *r) {   // Rumpf: Name \n Kennwort. 
@@ -229,14 +330,14 @@ esp_err_t umleiten(httpd_req_t *r, httpd_err_code_t) {
 }
 void serverStart() {
   httpd_config_t c = HTTPD_DEFAULT_CONFIG();
-  c.max_open_sockets = 7; c.max_uri_handlers = 10; c.stack_size = 6144; c.keep_alive_enable = true; c.keep_alive_idle = 5; c.keep_alive_interval = 3; c.keep_alive_count = 3;
+  c.max_open_sockets = 7; c.max_uri_handlers = 10; c.stack_size = 6144; c.keep_alive_enable = true; c.keep_alive_idle = sparen ? 30 : 5; c.keep_alive_interval = 3; c.keep_alive_count = 3;
   if (httpd_start(&srv, &c) != ESP_OK) { Serial.println("Webserver startet nicht"); srv = nullptr; return; }
   httpd_uri_t ws = {}; ws.uri = "/snapshot"; ws.method = HTTP_GET; ws.handler = wsGet; ws.is_websocket = true;
   httpd_uri_t a = {}; a.uri = "/"; a.method = HTTP_GET; a.handler = seiteGet;
   httpd_uri_t n = {}; n.uri = "/stand"; n.method = HTTP_GET; n.handler = standGet;
   httpd_uri_t w = {}; w.uri = "/wlan"; w.method = HTTP_POST; w.handler = wlanPost;
   httpd_register_uri_handler(srv, &ws); httpd_register_uri_handler(srv, &a); httpd_register_uri_handler(srv, &n); httpd_register_uri_handler(srv, &w);
-  const struct { const char *u; esp_err_t (*f)(httpd_req_t *); } po[] = {{"/name", namePost}, {"/vergessen", vergessenPost}, {"/suchen", suchenPost}, {"/update", updatePost}};
+  const struct { const char *u; esp_err_t (*f)(httpd_req_t *); } po[] = {{"/name", namePost}, {"/vergessen", vergessenPost}, {"/suchen", suchenPost}, {"/update", updatePost}, {"/sparen", sparenPost}, {"/freigeben", freigebenPost}};
   for (auto &x : po) { httpd_uri_t q = {}; q.uri = x.u; q.method = HTTP_POST; q.handler = x.f; httpd_register_uri_handler(srv, &q); }
   httpd_register_err_handler(srv, HTTPD_404_NOT_FOUND, umleiten);
 }
@@ -293,7 +394,7 @@ void wlanPflege() {
 volatile int bleZahl = 0; volatile bool bleWerben = false;
 uint32_t gesehen = 0, nr = 0, verworfen = 0, startNr = 0;   // startNr: zufällig je Einschalten
 // Die Waage geht 3 min nach der letzten Gewichtsänderung aus, Tippen verlängert das nicht. "an" heißt: soll an bleiben, dann wieder einschalten.
-bool wach = false; uint32_t aktiv = 0, anVersuch = 0; float bezug = 1e9;
+bool gewichtDa = false; uint32_t aktiv = 0, anVersuch = 0; float bezug = 1e9;
 bool waageAn() { return gesehen && millis() - gesehen < 2000; }
 void melde(const char *t, int fd = -1) { Serial.println(t); sende(fd, t); }
 void bleGewicht(int32_t cg, uint32_t ms, uint32_t n, bool ok, uint8_t grund);
@@ -311,7 +412,7 @@ void fuehreAus(const Befehl &k) {
     return;
   }
   if (!strcmp(k.cmd, "tare")) { if (!waageAn()) f = "aus"; else if (!druecke(DRUCK_KURZ)) f = "beschaeftigt"; }
-  else if (!strcmp(k.cmd, "an")) { wach = true; if (!waageAn()) { if (druecke(DRUCK_KURZ)) anVersuch = millis(); else f = "beschaeftigt"; } }   // an ist schon an: nicht drücken, das wäre Tara
+  else if (!strcmp(k.cmd, "an")) { wach = !sparen; if (!waageAn()) { if (druecke(DRUCK_KURZ)) anVersuch = millis(); else f = "beschaeftigt"; } }   // an ist schon an: nicht drücken, das wäre Tara
   else if (!strcmp(k.cmd, "aus")) { wach = false; if (waageAn() && !druecke(DRUCK_LANG)) f = "beschaeftigt"; }
   else if (k.fd == -1 && k.cmd[0] == 'd' && atoi(k.cmd + 1) >= 20 && atoi(k.cmd + 1) <= 1500) { if (!druecke(atoi(k.cmd + 1))) f = "beschaeftigt"; }   // Versuch über USB
   else f = "unbekannt";
@@ -395,11 +496,13 @@ void bleGewicht(int32_t cg, uint32_t ms, uint32_t n, bool ok, uint8_t grund) {
   offen->setValue(q, 7); offen->notify();
 }
 void setup() {
-  digitalWrite(TASTE, HIGH); pinMode(TASTE, OUTPUT_OPEN_DRAIN); digitalWrite(TASTE, HIGH);
+  gpio_set_level((gpio_num_t)TASTE, 1); pinMode(TASTE, OUTPUT_OPEN_DRAIN);   // Pegel vor dem Ausgang, sonst liegt die Taste beim Start kurz auf Masse
   Serial.begin(115200); Serial.setTxTimeoutMs(5); Serial.setTimeout(20); pinMode(CLK, INPUT); pinMode(STB, INPUT);
   esp_timer_create_args_t a = {}; a.callback = loslassen; a.name = "taste"; esp_timer_create(&a, &losTimer);
   befehle = xQueueCreate(8, sizeof(Befehl));
-  nameLaden(); WiFi.setHostname(netzname.c_str()); WiFi.mode(WIFI_STA); WiFi.setTxPower(FUNK_LEISTUNG); WiFi.setAutoReconnect(true);
+  nameLaden(); schutzStart(); esp_reset_reason_t g = esp_reset_reason();
+  if (g == ESP_RST_POWERON) fensterAuf();
+  WiFi.setHostname(netzname.c_str()); WiFi.mode(WIFI_STA); WiFi.setTxPower(FUNK_LEISTUNG); WiFi.setAutoReconnect(true);
   delay(100); wegSeit = versuch = millis();
   bool bekannt = WiFi.SSID().length() > 0;
   if (!bekannt) { wifi_config_t c; bekannt = esp_wifi_get_config(WIFI_IF_STA, &c) == ESP_OK && c.sta.ssid[0]; }
@@ -408,30 +511,112 @@ void setup() {
   WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t) { Serial.printf("WLAN angemeldet bei %lu ms\n", millis()); }, ARDUINO_EVENT_WIFI_STA_CONNECTED);
   if (bekannt) WiFi.begin(); else einrichtungAn();
   while (!startNr) startNr = esp_random();   // Funk läuft schon, also echter Zufall
-  serverStart(); bleStart();
+  serverStart(); if (sparen) sparStart(); else bleStart();
   Serial.printf("Speicher frei %u, tiefster %u\n", ESP.getFreeHeap(), ESP.getMinFreeHeap());
+}
+// Ruhepegel beider Leitungen mit passendem Zug prüfen. Nur wenn sie 2 s still stehen, taugt der andere Pegel zum Wecken.
+bool ruhigePegel(uint8_t &p) {
+  gpio_set_pull_mode((gpio_num_t)CLK, GPIO_FLOATING); gpio_set_pull_mode((gpio_num_t)STB, GPIO_FLOATING); delay(5);
+  p = digitalRead(CLK) | digitalRead(STB) << 1;
+  gpio_set_pull_mode((gpio_num_t)CLK, p & 1 ? GPIO_PULLUP_ONLY : GPIO_PULLDOWN_ONLY); gpio_set_pull_mode((gpio_num_t)STB, p & 2 ? GPIO_PULLUP_ONLY : GPIO_PULLDOWN_ONLY); delay(5);
+  bool still = true;
+  for (uint32_t t = millis(); still && millis() - t < 2000;) { for (int i = 0; i < 2000 && still; i++) { uint32_t r = lies(); still = ((r >> CLK & 1) | (r >> STB & 1) << 1) == p; } delay(1); }
+  if (!still) { gpio_set_pull_mode((gpio_num_t)CLK, GPIO_FLOATING); gpio_set_pull_mode((gpio_num_t)STB, GPIO_FLOATING); }
+  return still;
+}
+void wachHalten(bool an) {   // solange die Waage an ist: voller Takt und kein Schlaf, sonst stimmen die Bitlängen nicht
+  static bool ist = false; if (an == ist) return; ist = an;
+#if CONFIG_PM_ENABLE
+  if (wachSperre) { if (an) esp_pm_lock_acquire(wachSperre); else esp_pm_lock_release(wachSperre); }
+#endif
+  esp_wifi_set_ps(an ? WIFI_PS_MIN_MODEM : WIFI_PS_MAX_MODEM);   // MAX: hört nur jedes dritte Funkfeuer, rund 0,3 s Verzug
+}
+void leitungWeckt(void *) {   // Pegelunterbrechung: sofort abschalten, sonst käme sie ohne Ende
+  gpio_intr_disable((gpio_num_t)CLK); gpio_intr_disable((gpio_num_t)STB); weckruf = true;
+  Befehl k = {}; k.fd = -4; BaseType_t h = pdFALSE; xQueueSendFromISR(befehle, &k, &h); if (h) portYIELD_FROM_ISR();
+}
+void scharfStellen(uint8_t p) {
+  weckruf = false; scharf = true;
+  for (int i = 0; i < 2; i++) { gpio_num_t g = (gpio_num_t)(i ? STB : CLK); gpio_int_type_t a = p >> i & 1 ? GPIO_INTR_LOW_LEVEL : GPIO_INTR_HIGH_LEVEL; gpio_wakeup_enable(g, a); }
+  gpio_intr_enable((gpio_num_t)CLK); gpio_intr_enable((gpio_num_t)STB);
+}
+void entschaerfen() {
+  if (!scharf) return; scharf = false;
+  for (gpio_num_t g : {(gpio_num_t)CLK, (gpio_num_t)STB}) { gpio_intr_disable(g); gpio_wakeup_disable(g); gpio_sleep_sel_dis(g); gpio_set_pull_mode(g, GPIO_FLOATING); }
+}
+#if CONFIG_PM_LIGHT_SLEEP_CALLBACKS
+esp_err_t schlaeftEin(int64_t us, void *) { rtcNr = schlafZahl + 1; rtcPlanMs = us / 1000; rtcDrin = 1; return ESP_OK; }
+esp_err_t geschlafen(int64_t us, void *) { static uint32_t rest = 0; rtcDrin = 0; if (us > 0) schlafZahl = schlafZahl + 1; rest += us; geschlafenMs = geschlafenMs + rest / 1000; rest %= 1000; return ESP_OK; }
+#endif
+void sparStart() {
+  gpio_install_isr_service(0);
+  for (gpio_num_t g : {(gpio_num_t)CLK, (gpio_num_t)STB}) { gpio_intr_disable(g); gpio_isr_handler_add(g, leitungWeckt, nullptr); gpio_intr_disable(g); gpio_sleep_sel_dis(g); }
+  gpio_sleep_sel_dis((gpio_num_t)TASTE); esp_sleep_enable_gpio_wakeup();
+  bool quarz = esp_sleep_pd_config(ESP_PD_DOMAIN_XTAL, ESP_PD_OPTION_ON) == ESP_OK;   // ohne das hängt er, dann lieber gar nicht schlafen
+#if CONFIG_PM_ENABLE
+  esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX, 0, "waage", &wachSperre); wachHalten(true);
+#if CONFIG_PM_LIGHT_SLEEP_CALLBACKS
+  esp_pm_sleep_cbs_register_config_t c = {}; c.enter_cb = schlaeftEin; c.exit_cb = geschlafen; esp_pm_light_sleep_register_cbs(&c);
+#endif
+  esp_pm_config_t p = {}; p.max_freq_mhz = 160; p.min_freq_mhz = 40; p.light_sleep_enable = sparStufe == 1 && quarz;
+  if (esp_pm_configure(&p) != ESP_OK) Serial.println("Light Sleep geht nicht");
+#else
+  wachHalten(true);
+#endif
+}
+// Sparmodus, Waage aus: wartet schlafend bis zu 1 s auf Befehl oder Taste. false = jetzt die Anzeige lesen
+bool ruhen() {
+  static uint32_t ausSeit = 0, horchBis = 0, pause = 0; static bool horcht = false; uint32_t j = millis();
+  if (!sparen) return false;
+  if (waageAn() || gedrueckt || einrichtung || updateLaeuft || (anVersuch && j - anVersuch < 6000)) { ausSeit = j; horcht = false; if (waageAn()) schlafStoert = false; entschaerfen(); wachHalten(true); return false; }
+  if (j - ausSeit < 3000) return false;                                             // kurze Lücke in der Anzeige ist noch kein Aus
+  if (horcht) { if ((int32_t)(horchBis - j) > 0) return false; horcht = false; if (!schlafStoert) { fehlWecken++; pause = j + 5000; } }
+  if (!scharf && (int32_t)(j - pause) >= 0) {
+    if (ruhigePegel(ruhePegel)) { schlafStoert = false; scharfStellen(ruhePegel); }
+    else { schlafStoert = true; pause = millis() + 60000; }
+  }
+  schutzMarke(); wachHalten(false); Befehl v; xQueuePeek(befehle, &v, pdMS_TO_TICKS(1000));
+  if (weckruf || schlafStoert) { bool w = weckruf; weckruf = false; entschaerfen(); wachHalten(true); horcht = true; horchBis = millis() + (w ? 3000 : 400); if (w) schlafStoert = false; }   // ohne brauchbaren Ruhepegel: jede Sekunde kurz selbst nachsehen
+  return true;
+}
+// "an" vom ESP selbst zählt nicht: Nur wer an der Taste einschaltet, öffnet das Update
+void tasteErkennen(bool an) {
+  static uint32_t aus = 0; static bool war = true; uint32_t j = millis();
+  if (an && !war && aus && j - aus > 1500 && (!anVersuch || j - anVersuch > 8000)) fensterAuf();
+  if (an) aus = 0; else if (!aus && j > 4000) aus = j;
+  war = an;
+}
+// Neue Fassung gilt erst, wenn sie 20 s lang läuft und im WLAN oder in der Einrichtung ist. Startet sie vorher neu, kehrt der Bootlader zur alten zurück.
+extern "C" bool verifyRollbackLater() { return true; }
+void fassungBestaetigen() {
+  static bool fertig = false; if (fertig || millis() < 20000 || !srv || (!einrichtung && WiFi.status() != WL_CONNECTED)) return;
+  fertig = true; esp_ota_mark_app_valid_cancel_rollback();
 }
 void loop() {
   static uint32_t ausMeldung = 0;
-  delay(1); wlanPflege();
+  delay(1); wlanPflege(); fassungBestaetigen(); schutzPflege();
   Befehl k;
   if (Serial.available()) { String z = Serial.readStringUntil('\n'); z.trim(); k = {}; k.fd = -1; strlcpy(k.cmd, z.c_str(), sizeof k.cmd); fuehreAus(k); }
-  while (xQueueReceive(befehle, &k, 0)) if (k.fd != -3 || paketAnnehmen(k.p)) fuehreAus(k);
+  while (xQueueReceive(befehle, &k, 0)) if (k.fd != -4 && (k.fd != -3 || paketAnnehmen(k.p))) fuehreAus(k);
   if (neustartUm && (int32_t)(millis() - neustartUm) > 0) ESP.restart();
   if (updateLaeuft) { delay(20); return; }
-  static bool warAn = false; bool istAn = waageAn();
-  if (istAn && !warAn) aktiv = millis();
+  static bool warAn = false; bool istAn = waageAn(); tasteErkennen(istAn);
+  if (istAn && !warAn) { aktiv = millis(); gewichtDa = false; }
   if (warAn && !istAn && wach) {
     uint32_t still = millis() - aktiv;
-    if (still < SELBST_AUS) { wach = false; melde("{\"type\":\"ereignis\",\"was\":\"aus\",\"grund\":\"taste\"}"); }   // von Hand ausgeschaltet: aus lassen
+    if (!gewichtDa) { wach = false; melde("{\"type\":\"ereignis\",\"was\":\"aus\",\"grund\":\"kein_gewicht\"}"); }   // Akku leer oder Fehlerbild: nicht endlos wieder einschalten
+    else if (still < SELBST_AUS) { wach = false; melde("{\"type\":\"ereignis\",\"was\":\"aus\",\"grund\":\"taste\"}"); }   // von Hand ausgeschaltet: aus lassen
     else melde("{\"type\":\"ereignis\",\"was\":\"neustart\",\"grund\":\"selbstabschaltung\"}");
   }
-  if (wach && !istAn && millis() - anVersuch > 5000 && druecke(DRUCK_KURZ)) anVersuch = millis();
+  if (wach && !istAn && !nurLaden() && millis() - anVersuch > 5000 && druecke(DRUCK_KURZ)) anVersuch = millis();
   warAn = istAn;
+  if (ruhen()) { if (millis() - ausMeldung > 2500) { ausMeldung = millis(); fehlwert("aus"); } return; }
+  if (sparen && gesehen && millis() - gesehen < 150) { Befehl v; xQueuePeek(befehle, &v, pdMS_TO_TICKS(150 - (millis() - gesehen))); return; }   // Rechner ruht bis kurz vor der nächsten Übertragung (alle 250 ms)
   uint8_t b[NB]; int u = 0, n = empfange(b, u);
   uint32_t jetzt = millis();
   if (!waageAn() && jetzt > 4000 && jetzt - ausMeldung > 1000) { ausMeldung = jetzt; fehlwert("aus"); }
   if (n < 10) return;
+  if (nurAkkuzeichen(b, n, jetzt)) return;                   // Waage aus, lädt nur
   gesehen = jetzt;
   if (u && !klaeren(b)) { verworfen++; return; }
   char g[12]; int m = 0, punkte = 0, ziffern = 0, striche = 0; bool lesbar = true;
@@ -442,9 +627,9 @@ void loop() {
   }
   g[m] = 0;
   if (punkte == 4) return;                                   // Einschaltbild 8.8.8.8.
-  if (lesbar && !ziffern && striche > 1) { fehlwert("ueberlast"); return; }
+  if (lesbar && !ziffern && striche > 1) { freigabePflege(0, true); fehlwert("ueberlast"); return; }
   if (!lesbar || !ziffern || punkte > 1 || striche > 1 || (striche && g[0] != '-')) { verworfen++; fehlwert("lesefehler"); return; }
-  float w = atof(g); if (fabsf(w - bezug) >= 0.3f) { bezug = w; aktiv = jetzt; }
+  gewichtDa = true; float w = atof(g); freigabePflege(w, false); if (fabsf(w - bezug) >= 0.3f) { bezug = w; aktiv = jetzt; }
   char t[96]; snprintf(t, sizeof t, "{\"grams\":%.1f,\"ms\":%lu,\"nr\":%lu,\"ok\":true}", w, jetzt, ++nr);
   melde(t); bleGewicht(lroundf(w * 100), jetzt, nr, true, 0);
 }

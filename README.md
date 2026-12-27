@@ -37,7 +37,9 @@ Ich hätte die Waage beinahe weggeworfen. Dann sah ich den ESP32, und zack, war 
 
 <img src="docs/bilder/zeig_updates.png" alt="Software und Name auf der Seite der Waage" width="100%">
 
-**Updates ohne Aufschrauben.** Neue Software kommt über WLAN, direkt aus dem Browser.
+**Updates ohne Aufschrauben.** Neue Software kommt über WLAN, direkt aus dem Browser. Bei der großen gibst du sie mit zweimal Drücken auf die Waage frei.
+
+**Strom sparen für den Akku.** Ist die große Waage aus, schläft der ESP zwischendurch und bleibt trotzdem im WLAN. Die Rocket kann sie so jederzeit einschalten.
 
 **Und außerdem:** Gewicht live mit Kurve · Tarieren, Ein und Aus vom Handy · eigener Name für mehrere Waagen · offene [Schnittstelle](docs/schnittstelle.md) für eigene Projekte · bleibt auf Wunsch an, statt sich nach 3 Minuten abzuschalten.
 
@@ -59,7 +61,7 @@ Die Modellnummer steht auf dem Etikett. Andere Modelle sind innen anders gebaut.
   </tr>
 </table>
 
-Ein ESP32-C3 SuperMini, ein paar Litzen, ein USB-Netzteil.
+Ein ESP32-C3 SuperMini, ein paar Litzen, ein USB-Netzteil. Die große läuft auch mit ihrem eigenen Akku.
 
 1. **Software bauen und aufspielen**, solange der ESP noch allein am Rechner hängt: [Software](docs/anleitung/software.md).
 2. **Funk prüfen.** Erscheint sein WLAN am Handy? Erst dann einbauen.
@@ -97,8 +99,8 @@ Der ESP hängt an den Leitungen der Anzeige, bei der großen Waage an zwei, bei 
 | Ordner | Inhalt |
 |---|---|
 | [`waagen/`](waagen/) | je Modell ein Ordner mit dem Anschluss |
-| [`firmware/waage_wlan`](firmware/waage_wlan/) | Software der großen Waage, ESP32-C3, Arduino |
-| [`firmware/waage_nano`](firmware/waage_nano/) | Software der Nano, dazu mit Direktfunk |
+| [`firmware/waage_wlan`](firmware/waage_wlan/) | Software der großen Waage, ESP32-C3, Arduino mit ESP-IDF gebaut |
+| [`firmware/waage_nano`](firmware/waage_nano/) | Software der Nano, Arduino, dazu mit Direktfunk |
 | [`docs/`](docs/README.md) | Anleitungen, Schnittstelle, Webseite und Demo |
 | [`werkzeuge/`](werkzeuge/) | bauen, Demo und Bilder erzeugen, Verweise prüfen |
 
@@ -108,14 +110,15 @@ Der ESP hängt an den Leitungen der Anzeige, bei der großen Waage an zwei, bei 
 
 | | |
 |---|---|
-| **Große Waage** | Fassung 1.11: Gewicht über WLAN, Seite im Browser, Tarieren, Ein und Aus, WLAN einrichten, Name, Update über WLAN |
+| **Große Waage** | Fassung 1.17: Gewicht über WLAN, Seite im Browser, Tarieren, Ein und Aus, WLAN einrichten, Name, Strom sparen, Update über WLAN mit Freigabe an der Waage |
 | **Nano** | Fassung 1.18n3: dasselbe, dazu Direktfunk zur Rocket |
 | **Gemessen, große** | Etwa alle 250 ms ein Wert. Am Rechner kamen alle höchstens 63 ms nach dem schnellsten an. Ein ganzer Bezug wurde ohne Lücke mitgeschrieben (Fassung 1.9) |
+| **Gemessen, Strom sparen** | Große auf Akku, ausgeschaltet: fast 6 Minuten ohne Neustart, rund 70 % der Zeit geschlafen. Aus dem Schlaf eingeschaltet: 8 von 8 Mal, erstes Gewicht nach 2,2 bis 2,8 s |
 | **Gemessen, Nano** | Etwa alle 107 ms ein Wert. Tara nach 1,3 s auf null, Einschalten bis zum ersten Gewicht 1,4 s |
 | **Gemessen, beide zugleich** | An der Rocket knapp 3 Minuten ohne Lücke, aber unbelastet bei 0 g |
 | **In der Erprobung** | Stopp nach Gewicht an der Rocket R58: Der erste Kaffee lief noch über das Ziel, danach waren es 37,3 g bei Ziel 38 g. Brew Ratio mit zwei Waagen: noch kein echter Bezug. Direktfunk: Dauertest steht aus. Den aktuellen Stand führt das [Rocket-Repo](https://github.com/SchwabJ/Rocket-R58#stand) |
 | **Eingebaut, nicht erprobt** | Bluetooth, siehe [Schnittstelle](docs/schnittstelle.md#bluetooth) |
-| **Offen** | Kalibrieren an der Waage selbst, Langzeitbetrieb, Betrieb mit Akku. Nano: Werte ab 100 g, Überlast, Selbstabschaltung |
+| **Offen** | Kalibrieren an der Waage selbst, Langzeitbetrieb. Große auf Akku: Laufzeit und Stromverbrauch sind nicht gemessen, das Akkuzeichen ist nicht mit der Anzeige verglichen. Nano: Werte ab 100 g, Überlast, Selbstabschaltung |
 
 Erprobt an **je einer Waage**. Die Zeiten zum Lesen der Anzeige stammen aus Messungen an ihnen.
 

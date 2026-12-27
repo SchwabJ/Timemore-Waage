@@ -32,6 +32,7 @@ Beim Bauen geholte Fremdsoftware (nicht enthalten)
   oder neuer. Daraus genutzt: WiFi und Network (LGPL 2.1 oder neuer), Preferences und Teile von
   Update (Apache License 2.0), ESPmDNS (Copyright 2013 Tony DiCola, MIT License), DNSServer
   (Kristijan Novoselić)
+- mdns 1.15.1 (esp-protocols, Espressif Systems), nur für die große Waage: Apache License 2.0
 - BLE-Bibliothek des Kerns (Neil Kolban, Ryan Powell, Espressif Systems): Apache License 2.0
 - ESP-IDF (Espressif Systems) mit Webserver und Treibern: Apache License 2.0. Enthält weitere
   Teile mit eigenen Lizenzen

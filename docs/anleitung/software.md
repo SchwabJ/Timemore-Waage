@@ -16,6 +16,24 @@ arduino-cli core update-index && arduino-cli core install esp32:esp32@3.3.12
 
 Erprobt ist genau dieser Kern, **3.3.12**.
 
+**Nur für die große Waage** kommt ESP-IDF dazu, erprobt ist **5.5.6**. Das sind einige Gigabyte und dauert.
+
+```bash
+brew install cmake ninja
+```
+
+```bash
+git clone -b v5.5.6 --recursive https://github.com/espressif/esp-idf.git ~/esp/esp-idf
+```
+
+```bash
+~/esp/esp-idf/install.sh esp32c3
+```
+
+Liegt es woanders, setz vor dem Bauen `IDF_PATH`.
+
+**Warum?** Im fertigen Arduino-Kern ist der automatische Schlaf abgeschaltet. Für „Strom sparen“ wird er deshalb mit ESP-IDF neu übersetzt, der Quelltext bleibt derselbe.
+
 ## Bauen
 
 Große Waage (TES005):
@@ -30,7 +48,7 @@ Kleine Waage, Nano (TES010):
 werkzeuge/bauen.sh nano
 ```
 
-**Richtig:** „Fertig: build/waage_1.11.bin“ oder „Fertig: build/waage_nano_1.18n3.bin“. Es dauert etwa eine Minute.
+**Richtig:** „Fertig: build/waage_1.17.bin“ oder „Fertig: build/waage_nano_1.18n3.bin“. Es dauert etwa eine Minute. Beim ersten Mal holt die große Waage noch `mdns` von GitHub.
 
 <details>
 <summary>Lieber mit der Arduino-Oberfläche?</summary>
@@ -38,6 +56,8 @@ werkzeuge/bauen.sh nano
 <br>
 
 `firmware/waage_wlan/waage_wlan.ino` oder `firmware/waage_nano/waage_nano.ino` öffnen und einstellen: Board **ESP32C3 Dev Module**, USB CDC On Boot **Enabled**, Partition Scheme **Minimal SPIFFS**. Nach einer Änderung an `seite.h` vorher `seite_packen.py` im selben Ordner starten.
+
+Bei der großen Waage schläft der ESP mit diesem Weg nicht, „Strom sparen“ bringt dann wenig. Dieser Bau lässt sich übersetzen, ist mit 1.17 aber nicht an der Waage erprobt.
 
 </details>
 
@@ -52,8 +72,10 @@ arduino-cli board list
 Den Port aus der Liste einsetzen. Große Waage:
 
 ```bash
-arduino-cli upload --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=min_spiffs --input-dir build/tes005 --port /dev/cu.usbmodemXXXX firmware/waage_wlan
+(. ~/esp/esp-idf/export.sh && cd build/tes005 && python -m esptool --chip esp32c3 --port /dev/cu.usbmodemXXXX write_flash @flash_args)
 ```
+
+**Noch nicht erprobt:** Die Waage hier bekam ihre erste Fassung mit Arduino über USB und 1.17 danach über WLAN.
 
 Nano:
 
@@ -66,7 +88,9 @@ arduino-cli upload --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=min_
 ## Updates über WLAN
 
 1. Neue Fassung bauen.
-2. Netzstecker der Waage kurz ziehen. **Ein Update geht nur in den ersten 10 Minuten nach einem Start.** Das ist kein echter Schutz: Auch ein neuer Name startet die Waage neu, und das kann jeder in deinem WLAN.
+2. Freigeben, danach ist das Update 10 Minuten offen:
+   - **Große Waage:** auf ihrer Seite **Software › Update freigeben**, dann innerhalb von 45 Sekunden **zweimal kurz auf die Waage drücken**, jeweils mit mehr als 100 g. Einstecken oder Einschalten an der Taste gibt ebenfalls frei.
+   - **Nano:** Netzstecker kurz ziehen. Das ist kein echter Schutz: Auch ein neuer Name startet sie neu, und das kann jeder in deinem WLAN.
 3. Seite der Waage öffnen: **Software › Datei wählen**, dann die Datei aus `build/` und **Aufspielen**.
 
 Auf den erprobten Waagen dauerte das 9 bis 19 Sekunden. Bricht die Übertragung ab, bleibt die alte Fassung.
@@ -75,7 +99,7 @@ Auf den erprobten Waagen dauerte das 9 bis 19 Sekunden. Bricht die Übertragung 
 - **Nano neben den Router stellen** und ausgeschaltet lassen. Im Metallgehäuse ist der Empfang sonst zu schwach, und solange sie wiegt und an der Maschine hängt, ruht ihr WLAN. Die Kopplung bleibt nach dem Update.
 - **Nur diese eine Datei.** `…merged.bin` und `…bootloader.bin` gehören nicht hierher.
 - **Sie passt nur zu deiner Verdrahtung.** Die Pins stehen fest in `modell.h`.
-- **Startet eine neue Fassung nicht richtig,** hilft nur USB. Ein Rückfall auf die alte ist nicht eingebaut.
+- **Startet eine neue Fassung nicht richtig:** Die große kehrt von selbst zur alten zurück, wenn die neue keine 20 Sekunden läuft oder kein WLAN findet und dann neu startet. Ausgelöst wurde das hier noch nie. Bei der Nano hilft nur USB.
 
 ## Aufbau
 
@@ -84,6 +108,7 @@ Je Waage ein Ordner unter `firmware/`, die Dateien heißen fast gleich:
 | Datei | Aufgabe |
 |---|---|
 | `waage_wlan.ino`, `waage_nano.ino` | Anzeige mitlesen, Taste, WLAN, Webserver, Bluetooth, Update. Die Nano dazu: Direktfunk |
+| `idf/` | nur große Waage: Einstellungen für den Bau mit ESP-IDF |
 | `modell.h` | alles, was vom Modell abhängt: Pins, Zeiten, Druckdauer, Sendeleistung |
 | `seite.h` | die Seite für den Browser |
 | `seite_gz.h` | dieselbe Seite gepackt, erzeugt mit `seite_packen.py` |

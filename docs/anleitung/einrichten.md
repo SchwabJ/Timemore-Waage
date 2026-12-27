@@ -4,7 +4,7 @@
 
 <img src="../bilder/seite_wlan.png" alt="WLAN auswählen" width="300">
 
-1. USB-Netzteil an den ESP, bei der [Nano](../../waagen/nano/LIESMICH.md) an die Buchse der Waage.
+1. USB-Netzteil an den ESP. [Mit Akku](../../waagen/tes005/LIESMICH.md#strom-netzteil-oder-akku) entfällt das, bei der [Nano](../../waagen/nano/LIESMICH.md) an die Buchse der Waage.
 2. Am Handy das WLAN **`Waage-XXXX`** wählen. Kennwort: **`kaffeewaage`**
 3. Die Seite öffnet sich von selbst, sonst `http://192.168.4.1`.
 4. Dein Netz antippen, Kennwort eingeben, **Verbinden**.
@@ -28,7 +28,7 @@
 
 Die Tasten an der Waage gehen weiter wie gewohnt. Schaltest du sie dort aus, bleibt sie aus.
 
-**Von selbst aus:** Etwa 3 Minuten nach der letzten Gewichtsänderung schaltet sich die Waage ab, das ist ihre eigene Software. Hast du sie über die Seite oder die Rocket eingeschaltet, geht sie gleich wieder an. Bei der Nano ist diese Zeit noch nicht gemessen.
+**Von selbst aus:** Etwa 3 Minuten nach der letzten Gewichtsänderung schaltet sich die Waage ab, das ist ihre eigene Software. Hast du sie über die Seite oder die Rocket eingeschaltet, geht sie gleich wieder an. Mit „Strom sparen“ bleibt sie aus. Bei der Nano ist diese Zeit noch nicht gemessen.
 
 ## Einstellungen
 
@@ -38,7 +38,18 @@ Die Tasten an der Waage gehen weiter wie gewohnt. Schaltest du sie dort aus, ble
 |---|---|
 | **WLAN** | Empfang ansehen, Netz wechseln oder vergessen |
 | **Name** | bis 24 Zeichen, Umlaute zählen doppelt. Daraus wird auch die Adresse: „Waage Küche“ heißt `waage-kueche.local`. Die Waage startet danach neu |
+| **Strom sparen** | nur große Waage, ab Werk aus, siehe unten. Die Waage startet danach neu |
 | **Software** | Fassung ansehen, [Update](software.md#updates-über-wlan). Bei der Nano auch „Maschine koppeln“ und „Von der Maschine lösen“ |
+
+### Strom sparen
+
+Gedacht für die große Waage mit Akku. **Ist sie aus, schläft der ESP zwischendurch und bleibt im WLAN.** Seite und Rocket erreichen sie weiter und können sie einschalten, das erste Gewicht kommt nach 2,2 bis 2,8 Sekunden.
+
+- Bluetooth ist dann aus.
+- Nach 3 Minuten ohne Gewichtsänderung geht sie aus und bleibt aus.
+- Befehle an die ausgeschaltete Waage brauchen etwas länger.
+- Startet sie im Schlaf dreimal unerwartet neu, schaltet sich „Strom sparen“ ab. Die Seite zeigt dann „Aus nach Fehler“.
+- **Offen:** Wie viel länger der Akku hält, ist nicht gemessen. Einschalten an der Taste aus dem Schlaf ist noch nicht geprüft.
 
 ## Kalibrieren
 
